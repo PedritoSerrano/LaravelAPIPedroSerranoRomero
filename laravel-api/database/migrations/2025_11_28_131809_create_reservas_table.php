@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('id_evento')->constrained('eventos')->onDelete('cascade');
             $table->foreignId('id_usuario')->constrained('usuarios')->onDelete('cascade');
-            $table->foreignId('id_comprobante')->nullable()->constrained('comprovantes')->onDelete('set null');
+            $table->foreignId('id_comprobante')->nullable();
             $table->date('fecha_reserva');
             $table->string('estado');
             $table->string('método_pago');
