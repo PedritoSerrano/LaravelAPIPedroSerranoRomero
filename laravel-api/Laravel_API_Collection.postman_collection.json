@@ -1,0 +1,545 @@
+{
+	"info": {
+		"_postman_id": "laravel-api-pedro-serrano",
+		"name": "Laravel API - Pedro Serrano",
+		"description": "Colección completa de API para gestión de usuarios, fincas, eventos, reservas, valoraciones y comprobantes",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Usuarios",
+			"item": [
+				{
+					"name": "Listar Usuarios",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/usuarios",
+							"host": ["{{base_url}}"],
+							"path": ["usuarios"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Usuario",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellidos\": \"Serrano Romero\",\n  \"email\": \"pedro.serrano@example.com\",\n  \"contraseña\": \"password123\",\n  \"tipo\": \"cliente\",\n  \"fecha_registro\": \"2026-01-14\",\n  \"telefono\": \"123456789\",\n  \"direccion\": \"Calle Principal 123\",\n  \"numero_reservas\": 0,\n  \"estado\": \"activo\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/usuarios",
+							"host": ["{{base_url}}"],
+							"path": ["usuarios"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver Usuario",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/usuarios/1",
+							"host": ["{{base_url}}"],
+							"path": ["usuarios", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Usuario",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"telefono\": \"987654321\",\n  \"direccion\": \"Nueva Dirección 456\",\n  \"estado\": \"activo\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/usuarios/1",
+							"host": ["{{base_url}}"],
+							"path": ["usuarios", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Usuario",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/usuarios/1",
+							"host": ["{{base_url}}"],
+							"path": ["usuarios", "1"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Fincas",
+			"item": [
+				{
+					"name": "Listar Fincas",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/fincas",
+							"host": ["{{base_url}}"],
+							"path": ["fincas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Finca",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_propietario\": 1,\n  \"nombre\": \"Finca El Paraíso\",\n  \"ubicación\": \"Madrid, España\",\n  \"extensión\": 150.50,\n  \"descripción\": \"Hermosa finca con vistas a la sierra y amplios jardines\",\n  \"imagenes\": \"imagen1.jpg,imagen2.jpg\",\n  \"estado\": \"activa\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/fincas",
+							"host": ["{{base_url}}"],
+							"path": ["fincas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver Finca",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/fincas/1",
+							"host": ["{{base_url}}"],
+							"path": ["fincas", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Finca",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"descripción\": \"Finca renovada con nuevas instalaciones\",\n  \"estado\": \"activa\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/fincas/1",
+							"host": ["{{base_url}}"],
+							"path": ["fincas", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Finca",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/fincas/1",
+							"host": ["{{base_url}}"],
+							"path": ["fincas", "1"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Eventos",
+			"item": [
+				{
+					"name": "Listar Eventos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/eventos",
+							"host": ["{{base_url}}"],
+							"path": ["eventos"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Evento",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_finca\": 1,\n  \"tipo\": \"boda\",\n  \"título\": \"Celebración de Bodas\",\n  \"descripción\": \"Evento especial para celebraciones de bodas con catering incluido\",\n  \"fecha_inicio\": \"2026-06-15\",\n  \"fecha_fin\": \"2026-06-15\",\n  \"precio\": 1500.00,\n  \"plazas_max\": 100,\n  \"estado\": \"disponible\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/eventos",
+							"host": ["{{base_url}}"],
+							"path": ["eventos"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver Evento",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/eventos/1",
+							"host": ["{{base_url}}"],
+							"path": ["eventos", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Evento",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"precio\": 1800.00,\n  \"plazas_max\": 120,\n  \"estado\": \"disponible\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/eventos/1",
+							"host": ["{{base_url}}"],
+							"path": ["eventos", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Evento",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/eventos/1",
+							"host": ["{{base_url}}"],
+							"path": ["eventos", "1"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reservas",
+			"item": [
+				{
+					"name": "Listar Reservas",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reservas",
+							"host": ["{{base_url}}"],
+							"path": ["reservas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Reserva",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_evento\": 1,\n  \"id_usuario\": 1,\n  \"id_comprobante\": null,\n  \"fecha_reserva\": \"2026-01-14\",\n  \"estado\": \"pendiente\",\n  \"metodo_pago\": \"tarjeta\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/reservas",
+							"host": ["{{base_url}}"],
+							"path": ["reservas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver Reserva",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reservas/1",
+							"host": ["{{base_url}}"],
+							"path": ["reservas", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Reserva",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"confirmada\",\n  \"id_comprobante\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/reservas/1",
+							"host": ["{{base_url}}"],
+							"path": ["reservas", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Reserva",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reservas/1",
+							"host": ["{{base_url}}"],
+							"path": ["reservas", "1"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Valoraciones",
+			"item": [
+				{
+					"name": "Listar Valoraciones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/valoraciones",
+							"host": ["{{base_url}}"],
+							"path": ["valoraciones"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Valoración",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_reserva\": 1,\n  \"id_usuario\": 1,\n  \"puntuacion\": 5,\n  \"comentario\": \"Excelente servicio y ubicación. Todo perfecto para nuestra celebración.\",\n  \"fecha_valoracion\": \"2026-06-16\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/valoraciones",
+							"host": ["{{base_url}}"],
+							"path": ["valoraciones"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver Valoración",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/valoraciones/1",
+							"host": ["{{base_url}}"],
+							"path": ["valoraciones", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Valoración",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"puntuacion\": 4,\n  \"comentario\": \"Muy buena experiencia en general\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/valoraciones/1",
+							"host": ["{{base_url}}"],
+							"path": ["valoraciones", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Valoración",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/valoraciones/1",
+							"host": ["{{base_url}}"],
+							"path": ["valoraciones", "1"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Comprobantes",
+			"item": [
+				{
+					"name": "Listar Comprobantes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/comprovantes",
+							"host": ["{{base_url}}"],
+							"path": ["comprovantes"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Comprobante",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_reserva\": 1,\n  \"fecha_emision\": \"2026-01-14\",\n  \"precio\": 1500.00,\n  \"metodo_pago\": \"tarjeta\",\n  \"referencia_pago\": \"REF-2026-001\",\n  \"archivo\": \"comprobante_001.pdf\",\n  \"estado\": \"pagado\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/comprovantes",
+							"host": ["{{base_url}}"],
+							"path": ["comprovantes"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver Comprobante",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/comprovantes/1",
+							"host": ["{{base_url}}"],
+							"path": ["comprovantes", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Comprobante",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"verificado\",\n  \"archivo\": \"comprobante_001_verified.pdf\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/comprovantes/1",
+							"host": ["{{base_url}}"],
+							"path": ["comprovantes", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Comprobante",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/comprovantes/1",
+							"host": ["{{base_url}}"],
+							"path": ["comprovantes", "1"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api",
+			"type": "string"
+		}
+	]
+}
