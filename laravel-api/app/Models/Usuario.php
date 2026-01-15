@@ -19,6 +19,7 @@ class Usuario extends Model
         'teléfono',
         'dirección',
         'número_reservas',
+<<<<<<< HEAD
         'estado',
     ];
 
@@ -48,4 +49,8 @@ class Usuario extends Model
     {
         return $this->hasMany(Valoracion::class, 'id_usuario');
     }
+=======
+        'estado'
+    ];
+>>>>>>> c0b5112c4756867d5a715f576e4ad13c6d8419ae
 }

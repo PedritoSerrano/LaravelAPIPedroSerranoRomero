@@ -9,7 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Finca extends Model
 {
     protected $table = 'fincas';
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> c0b5112c4756867d5a715f576e4ad13c6d8419ae
     protected $fillable = [
         'id_propietario',
         'nombre',
@@ -17,6 +21,7 @@ class Finca extends Model
         'extensión',
         'descripción',
         'imágenes',
+<<<<<<< HEAD
         'estado',
     ];
 
@@ -37,4 +42,8 @@ class Finca extends Model
     {
         return $this->hasMany(Evento::class, 'id_finca');
     }
+=======
+        'estado'
+    ];
+>>>>>>> c0b5112c4756867d5a715f576e4ad13c6d8419ae
 }

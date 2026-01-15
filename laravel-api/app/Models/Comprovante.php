@@ -16,6 +16,7 @@ class Comprovante extends Model
         'método_pago',
         'referencia_pago',
         'archivo',
+<<<<<<< HEAD
         'estado',
     ];
 
@@ -31,4 +32,8 @@ class Comprovante extends Model
     {
         return $this->belongsTo(Reserva::class, 'id_reserva');
     }
+=======
+        'estado'
+    ];
+>>>>>>> c0b5112c4756867d5a715f576e4ad13c6d8419ae
 }
