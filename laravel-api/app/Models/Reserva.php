@@ -14,7 +14,6 @@ class Reserva extends Model
     protected $fillable = [
         'id_evento',
         'id_usuario',
-<<<<<<< HEAD
         'fecha_reserva',
         'estado',
         'método_pago',
@@ -46,11 +45,4 @@ class Reserva extends Model
     {
         return $this->hasMany(Valoracion::class, 'id_reserva');
     }
-=======
-        'id_comprobante',
-        'fecha_reserva',
-        'estado',
-        'método_pago'
-    ];
->>>>>>> c0b5112c4756867d5a715f576e4ad13c6d8419ae
 }

@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Usuario;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Hash;
 
 class UsuarioController extends Controller
 {
@@ -13,8 +14,7 @@ class UsuarioController extends Controller
      */
     public function index()
     {
-        $usuarios = Usuario::with(['fincas', 'reservas', 'valoraciones'])->get();
-        return response()->json($usuarios, 200);
+        return response()->json(User::all(), 200);
     }
 
     /**
@@ -23,22 +23,20 @@ class UsuarioController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'nombre' => 'required|string|max:255',
-            'apellidos' => 'required|string|max:255',
-            'email' => 'required|email|unique:usuarios,email',
-            'contraseña' => 'required|string|min:6',
-            'tipo' => 'required|string',
-            'fecha_registro' => 'required|date',
-            'teléfono' => 'nullable|string',
-            'dirección' => 'nullable|string',
-            'estado' => 'required|string',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $usuario = Usuario::create($request->all());
+        $usuario = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+        ]);
         return response()->json($usuario, 201);
     }
 
@@ -47,7 +45,7 @@ class UsuarioController extends Controller
      */
     public function show($id)
     {
-        $usuario = Usuario::with(['fincas', 'reservas', 'valoraciones'])->find($id);
+        $usuario = User::find($id);
         
         if (!$usuario) {
             return response()->json(['message' => 'Usuario no encontrado'], 404);
@@ -61,28 +59,28 @@ class UsuarioController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $usuario = Usuario::find($id);
+        $usuario = User::find($id);
 
         if (!$usuario) {
             return response()->json(['message' => 'Usuario no encontrado'], 404);
         }
 
         $validator = Validator::make($request->all(), [
-            'nombre' => 'sometimes|string|max:255',
-            'apellidos' => 'sometimes|string|max:255',
-            'email' => 'sometimes|email|unique:usuarios,email,' . $id,
-            'contraseña' => 'sometimes|string|min:6',
-            'tipo' => 'sometimes|string',
-            'teléfono' => 'nullable|string',
-            'dirección' => 'nullable|string',
-            'estado' => 'sometimes|string',
+            'name' => 'sometimes|string|max:255',
+            'email' => 'sometimes|email|unique:users,email,' . $id,
+            'password' => 'sometimes|string|min:6',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $usuario->update($request->all());
+        $data = $request->only(['name', 'email']);
+        if ($request->has('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $usuario->update($data);
         return response()->json($usuario, 200);
     }
 
@@ -91,7 +89,7 @@ class UsuarioController extends Controller
      */
     public function destroy($id)
     {
-        $usuario = Usuario::find($id);
+        $usuario = User::find($id);
 
         if (!$usuario) {
             return response()->json(['message' => 'Usuario no encontrado'], 404);

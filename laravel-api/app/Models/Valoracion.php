@@ -14,7 +14,6 @@ class Valoracion extends Model
         'id_usuario',
         'puntuación',
         'comentario',
-<<<<<<< HEAD
         'fecha_valoración',
     ];
 
@@ -35,8 +34,4 @@ class Valoracion extends Model
     {
         return $this->belongsTo(Usuario::class, 'id_usuario');
     }
-=======
-        'fecha_valoración'
-    ];
->>>>>>> c0b5112c4756867d5a715f576e4ad13c6d8419ae
 }

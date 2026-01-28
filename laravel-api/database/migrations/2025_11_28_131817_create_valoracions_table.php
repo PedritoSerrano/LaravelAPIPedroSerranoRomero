@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('valoracions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('id_reserva')->constrained('reservas')->onDelete('cascade');
-            $table->foreignId('id_usuario')->constrained('usuarios')->onDelete('cascade');
-            $table->integer('puntuación');
+            $table->foreignId('id_usuario')->constrained('users')->onDelete('cascade');
+            $table->integer('puntuacion');
             $table->text('comentario')->nullable();
-            $table->date('fecha_valoración');
+            $table->date('fecha_valoracion');
             $table->timestamps();
         });
     }

@@ -19,7 +19,6 @@ class Evento extends Model
         'fecha_fin',
         'precio',
         'plazas_max',
-<<<<<<< HEAD
         'estado',
     ];
 
@@ -42,8 +41,4 @@ class Evento extends Model
     {
         return $this->hasMany(Reserva::class, 'id_evento');
     }
-=======
-        'estado'
-    ];
->>>>>>> c0b5112c4756867d5a715f576e4ad13c6d8419ae
 }

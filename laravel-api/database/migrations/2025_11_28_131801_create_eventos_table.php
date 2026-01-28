@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('id_finca')->constrained('fincas')->onDelete('cascade');
             $table->string('tipo');
-            $table->string('título');
-            $table->text('descripción');
+            $table->string('titulo');
+            $table->text('descripcion');
             $table->date('fecha_inicio');
             $table->date('fecha_fin');
             $table->decimal('precio', 10, 2);

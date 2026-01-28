@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('fincas', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('id_propietario')->constrained('usuarios')->onDelete('cascade');
+            $table->foreignId('id_propietario')->constrained('users')->onDelete('cascade');
             $table->string('nombre');
-            $table->string('ubicación');
-            $table->decimal('extensión', 10, 2);
-            $table->text('descripción');
-            $table->string('imágenes')->nullable();
+            $table->string('ubicacion');
+            $table->decimal('extension', 10, 2);
+            $table->text('descripcion');
+            $table->string('imagenes')->nullable();
             $table->string('estado');
             $table->timestamps();
         });

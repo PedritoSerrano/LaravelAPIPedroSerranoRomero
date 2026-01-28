@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('comprovantes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('id_reserva')->constrained('reservas')->onDelete('cascade');
-            $table->date('fecha_emisión');
+            $table->date('fecha_emision');
             $table->decimal('precio', 10, 2);
-            $table->string('método_pago');
+            $table->string('metodo_pago');
             $table->string('referencia_pago');
             $table->string('archivo')->nullable();
             $table->string('estado');
