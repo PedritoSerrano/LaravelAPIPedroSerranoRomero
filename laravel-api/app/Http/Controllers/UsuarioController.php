@@ -26,6 +26,7 @@ class UsuarioController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
+            'role' => 'sometimes|in:admin,cazador,propietario,visitante',
         ]);
 
         if ($validator->fails()) {
@@ -36,6 +37,7 @@ class UsuarioController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => $request->role ?? 'visitante',
         ]);
         return response()->json($usuario, 201);
     }
@@ -69,13 +71,14 @@ class UsuarioController extends Controller
             'name' => 'sometimes|string|max:255',
             'email' => 'sometimes|email|unique:users,email,' . $id,
             'password' => 'sometimes|string|min:6',
+            'role' => 'sometimes|in:admin,cazador,propietario,visitante',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $data = $request->only(['name', 'email']);
+        $data = $request->only(['name', 'email', 'role']);
         if ($request->has('password')) {
             $data['password'] = Hash::make($request->password);
         }

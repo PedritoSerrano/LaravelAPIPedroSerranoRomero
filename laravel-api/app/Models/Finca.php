@@ -14,23 +14,23 @@ class Finca extends Model
     protected $fillable = [
         'id_propietario',
         'nombre',
-        'ubicación',
-        'extensión',
-        'descripción',
-        'imágenes',
+        'ubicacion',
+        'extension',
+        'descripcion',
+        'imagenes',
         'estado',
     ];
 
     protected $casts = [
-        'extensión' => 'decimal:2',
-        'imágenes' => 'array',
+        'extension' => 'decimal:2',
+        'imagenes' => 'array',
     ];
 
     public $timestamps = true;
 
     public function propietario(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'id_propietario');
+        return $this->belongsTo(User::class, 'id_propietario');
     }
 
     public function eventos(): HasMany
