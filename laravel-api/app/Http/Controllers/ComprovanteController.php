@@ -24,9 +24,9 @@ class ComprovanteController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'id_reserva' => 'required|exists:reservas,id',
-            'fecha_emisión' => 'required|date',
+            'fecha_emision' => 'required|date',
             'precio' => 'required|numeric|min:0',
-            'método_pago' => 'required|string',
+            'metodo_pago' => 'required|string',
             'referencia_pago' => 'required|string',
             'archivo' => 'nullable|string',
             'estado' => 'required|string',
@@ -67,9 +67,9 @@ class ComprovanteController extends Controller
 
         $validator = Validator::make($request->all(), [
             'id_reserva' => 'sometimes|exists:reservas,id',
-            'fecha_emisión' => 'sometimes|date',
+            'fecha_emision' => 'sometimes|date',
             'precio' => 'sometimes|numeric|min:0',
-            'método_pago' => 'sometimes|string',
+            'metodo_pago' => 'sometimes|string',
             'referencia_pago' => 'sometimes|string',
             'archivo' => 'nullable|string',
             'estado' => 'sometimes|string',

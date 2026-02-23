@@ -13,8 +13,8 @@ class Evento extends Model
     protected $fillable = [
         'id_finca',
         'tipo',
-        'título',
-        'descripción',
+        'titulo',
+        'descripcion',
         'fecha_inicio',
         'fecha_fin',
         'precio',

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Models\User;
 
 class Reserva extends Model
 {
@@ -16,7 +17,7 @@ class Reserva extends Model
         'id_usuario',
         'fecha_reserva',
         'estado',
-        'método_pago',
+        'metodo_pago',
     ];
 
     protected $casts = [
@@ -33,7 +34,7 @@ class Reserva extends Model
 
     public function usuario(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'id_usuario');
+        return $this->belongsTo(User::class, 'id_usuario');
     }
 
     public function comprobante(): HasOne

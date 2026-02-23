@@ -11,16 +11,16 @@ class Comprovante extends Model
 
     protected $fillable = [
         'id_reserva',
-        'fecha_emisión',
+        'fecha_emision',
         'precio',
-        'método_pago',
+        'metodo_pago',
         'referencia_pago',
         'archivo',
         'estado',
     ];
 
     protected $casts = [
-        'fecha_emisión' => 'date',
+        'fecha_emision' => 'date',
         'precio' => 'decimal:2',
     ];
 

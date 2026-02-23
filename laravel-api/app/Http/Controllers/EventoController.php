@@ -25,8 +25,8 @@ class EventoController extends Controller
         $validator = Validator::make($request->all(), [
             'id_finca' => 'required|exists:fincas,id',
             'tipo' => 'required|string',
-            'título' => 'required|string|max:255',
-            'descripción' => 'required|string',
+            'titulo' => 'required|string|max:255',
+            'descripcion' => 'required|string',
             'fecha_inicio' => 'required|date',
             'fecha_fin' => 'required|date|after_or_equal:fecha_inicio',
             'precio' => 'required|numeric|min:0',
@@ -70,8 +70,8 @@ class EventoController extends Controller
         $validator = Validator::make($request->all(), [
             'id_finca' => 'sometimes|exists:fincas,id',
             'tipo' => 'sometimes|string',
-            'título' => 'sometimes|string|max:255',
-            'descripción' => 'sometimes|string',
+            'titulo' => 'sometimes|string|max:255',
+            'descripcion' => 'sometimes|string',
             'fecha_inicio' => 'sometimes|date',
             'fecha_fin' => 'sometimes|date',
             'precio' => 'sometimes|numeric|min:0',

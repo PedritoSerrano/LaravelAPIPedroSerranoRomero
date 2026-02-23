@@ -24,11 +24,11 @@ class ReservaController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'id_evento' => 'required|exists:eventos,id',
-            'id_usuario' => 'required|exists:usuarios,id',
+            'id_usuario' => 'required|exists:users,id',
             'id_comprobante' => 'nullable|exists:comprovantes,id',
             'fecha_reserva' => 'required|date',
             'estado' => 'required|string',
-            'método_pago' => 'required|string',
+            'metodo_pago' => 'required|string',
         ]);
 
         if ($validator->fails()) {
@@ -66,11 +66,11 @@ class ReservaController extends Controller
 
         $validator = Validator::make($request->all(), [
             'id_evento' => 'sometimes|exists:eventos,id',
-            'id_usuario' => 'sometimes|exists:usuarios,id',
+            'id_usuario' => 'sometimes|exists:users,id',
             'id_comprobante' => 'nullable|exists:comprovantes,id',
             'fecha_reserva' => 'sometimes|date',
             'estado' => 'sometimes|string',
-            'método_pago' => 'sometimes|string',
+            'metodo_pago' => 'sometimes|string',
         ]);
 
         if ($validator->fails()) {
