@@ -27,6 +27,7 @@ class FincaController extends Controller
                 'ubicacion' => 'required|string|max:255',
                 'extension' => 'required|numeric',
                 'descripcion' => 'required|string',
+                'precio_base' => 'nullable|numeric|min:0',
                 'imagenes' => 'nullable|string',
                 'estado' => 'required|string|max:255'
             ]);
@@ -54,21 +55,24 @@ class FincaController extends Controller
     {
         try {
             $finca = Finca::findOrFail($id);
-            
+
             $validated = $request->validate([
                 'id_propietario' => 'sometimes|exists:users,id',
-                'nombre' => 'sometimes|string|max:255',
-                'ubicacion' => 'sometimes|string|max:255',
-                'extension' => 'sometimes|numeric',
-                'descripcion' => 'sometimes|string',
-                'imagenes' => 'nullable|string',
-                'estado' => 'sometimes|string|max:255'
+                'nombre'         => 'sometimes|string|max:255',
+                'ubicacion'      => 'sometimes|string|max:255',
+                'extension'      => 'sometimes|numeric',
+                'descripcion'    => 'sometimes|string',
+                'precio_base'    => 'sometimes|numeric|min:0',
+                'imagenes'       => 'nullable',
+                'estado'         => 'sometimes|string|max:255',
             ]);
 
             $finca->update($validated);
             return response()->json($finca);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['errors' => $e->errors()], 422);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Error al actualizar finca'], 500);
+            return response()->json(['error' => 'Error al actualizar finca', 'detail' => $e->getMessage()], 500);
         }
     }
 

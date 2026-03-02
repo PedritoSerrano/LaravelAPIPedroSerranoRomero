@@ -17,13 +17,15 @@ class Finca extends Model
         'ubicacion',
         'extension',
         'descripcion',
+        'precio_base',
         'imagenes',
         'estado',
     ];
 
     protected $casts = [
-        'extension' => 'decimal:2',
-        'imagenes' => 'array',
+        'extension'   => 'decimal:2',
+        'precio_base' => 'decimal:2',
+        'imagenes'    => 'array',
     ];
 
     public $timestamps = true;

@@ -12,14 +12,14 @@ class Valoracion extends Model
     protected $fillable = [
         'id_reserva',
         'id_usuario',
-        'puntuación',
+        'puntuacion',
         'comentario',
-        'fecha_valoración',
+        'fecha_valoracion',
     ];
 
     protected $casts = [
-        'puntuación' => 'integer',
-        'fecha_valoración' => 'date',
+        'puntuacion' => 'integer',
+        'fecha_valoracion' => 'date',
     ];
 
     public $timestamps = true;

@@ -72,13 +72,18 @@ class UsuarioController extends Controller
             'email' => 'sometimes|email|unique:users,email,' . $id,
             'password' => 'sometimes|string|min:6',
             'role' => 'sometimes|in:admin,cazador,propietario,visitante',
+            'apellidos' => 'nullable|string|max:255',                  
+            'estado' => 'sometimes|in:activo,suspendido,inactivo',     
+            'telefono' => 'nullable|string|max:20',                    
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $data = $request->only(['name', 'email', 'role']);
+        // ¡AQUÍ ESTABA LA CLAVE! Ahora recogemos todos los campos:
+        $data = $request->only(['name', 'email', 'role', 'apellidos', 'estado', 'telefono']);
+        
         if ($request->has('password')) {
             $data['password'] = Hash::make($request->password);
         }

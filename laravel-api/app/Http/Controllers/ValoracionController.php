@@ -24,10 +24,10 @@ class ValoracionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'id_reserva' => 'required|exists:reservas,id',
-            'id_usuario' => 'required|exists:usuarios,id',
-            'puntuación' => 'required|integer|min:1|max:5',
+            'id_usuario' => 'required|exists:users,id',
+            'puntuacion' => 'required|integer|min:1|max:5',
             'comentario' => 'nullable|string',
-            'fecha_valoración' => 'required|date',
+            'fecha_valoracion' => 'required|date',
         ]);
 
         if ($validator->fails()) {
@@ -65,10 +65,10 @@ class ValoracionController extends Controller
 
         $validator = Validator::make($request->all(), [
             'id_reserva' => 'sometimes|exists:reservas,id',
-            'id_usuario' => 'sometimes|exists:usuarios,id',
-            'puntuación' => 'sometimes|integer|min:1|max:5',
+            'id_usuario' => 'sometimes|exists:users,id',
+            'puntuacion' => 'sometimes|integer|min:1|max:5',
             'comentario' => 'nullable|string',
-            'fecha_valoración' => 'sometimes|date',
+            'fecha_valoracion' => 'sometimes|date',
         ]);
 
         if ($validator->fails()) {

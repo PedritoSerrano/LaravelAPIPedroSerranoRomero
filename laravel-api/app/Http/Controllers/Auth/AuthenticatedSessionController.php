@@ -15,19 +15,14 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): Response
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+        $request->authenticate();
 
-        if (! Auth::attempt($credentials)) {
-            return response(['message' => 'Invalid credentials'], 422);
-        }
+        $user  = Auth::user();
+        $token = $user->createToken('api')->plainTextToken;
 
-        $token = $request->user()->createToken('api')->plainTextToken;
         return response([
             'token' => $token,
-            'user'  => $request->user(),
+            'user'  => $user,
         ], 200);
     }
 
@@ -36,13 +31,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): Response
     {
-        Auth::guard('web')->logout();
+        $request->user()->currentAccessToken()->delete();
 
-        $request->session()->invalidate();
-
-        $request->session()->regenerateToken();
-
-        $request->user()->currentAccessToken()?->delete();
         return response()->noContent();
     }
 }
