@@ -18,6 +18,8 @@ class Reserva extends Model
         'fecha_reserva',
         'estado',
         'metodo_pago',
+        'tipo_reserva',
+        'numero_personas',
     ];
 
     protected $casts = [

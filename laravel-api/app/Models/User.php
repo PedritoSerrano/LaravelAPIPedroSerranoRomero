@@ -29,7 +29,8 @@ class User extends Authenticatable
         'role',
         'apellidos',
         'estado',
-        'telefono'
+        'telefono',
+        'ubicacion',
     ];
 
     /**

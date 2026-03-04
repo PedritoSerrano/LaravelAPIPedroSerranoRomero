@@ -106,6 +106,9 @@ class DatabaseSeeder extends Seeder
             'descripcion' => 'Finca de caza mayor con abundante presencia de jabalíes y ciervos.',
             'precio_base' => 350.00,
             'imagenes' => [],
+            'especies'  => ['Ciervo', 'Jabalí', 'Corzo'],
+            'servicios' => ['Alojamiento', 'Guía de caza', 'Comidas incluidas'],
+            'normas'    => "Licencia de caza obligatoria\nProhibido cazar en zonas señalizadas\nMáximo 10 cazadores por jornada",
             'estado' => 'activo',
         ]);
 
@@ -117,6 +120,9 @@ class DatabaseSeeder extends Seeder
             'descripcion' => 'Extensa dehesa con encinas y alcornoques, ideal para caza menor.',
             'precio_base' => 180.00,
             'imagenes' => [],
+            'especies'  => ['Perdiz', 'Conejo', 'Liebre', 'Codorniz'],
+            'servicios' => ['Guía de caza', 'Perros de caza', 'Transporte'],
+            'normas'    => "Caza menor únicamente\nRespetar los acotados señalizados\nMáximo 8 cazadores",
             'estado' => 'activo',
         ]);
 
@@ -128,6 +134,9 @@ class DatabaseSeeder extends Seeder
             'descripcion' => 'Monte bajo con perdices y conejos en abundancia.',
             'precio_base' => 120.00,
             'imagenes' => [],
+            'especies'  => ['Perdiz', 'Conejo', 'Liebre'],
+            'servicios' => ['Guía de caza', 'Perros de caza'],
+            'normas'    => "Licencia de caza menor obligatoria\nNo usar rehala sin autorización",
             'estado' => 'activo',
         ]);
 
@@ -139,6 +148,9 @@ class DatabaseSeeder extends Seeder
             'descripcion' => 'Cortijo tradicional rodeado de encinas centenarias, ideal para montería de ciervo y gamo.',
             'precio_base' => 420.00,
             'imagenes' => [],
+            'especies'  => ['Ciervo', 'Gamo', 'Corzo', 'Jabalí'],
+            'servicios' => ['Alojamiento', 'Guía de caza', 'Comidas incluidas', 'Procesado de piezas'],
+            'normas'    => "Se requiere licencia nacional\nProhibido disparar desde vehículos\nRespetar todos los acotados\nMáximo 12 cazadores",
             'estado' => 'activo',
         ]);
 
@@ -150,6 +162,9 @@ class DatabaseSeeder extends Seeder
             'descripcion' => 'Gran reserva de caza con amplia variedad de especies: jabalí, ciervo, corzo y perdiz.',
             'precio_base' => 650.00,
             'imagenes' => [],
+            'especies'  => ['Ciervo', 'Jabalí', 'Corzo', 'Perdiz'],
+            'servicios' => ['Alojamiento', 'Transporte', 'Guía de caza', 'Comidas incluidas', 'Procesado de piezas'],
+            'normas'    => "Licencia nacional obligatoria\nExperiencia de caza mayor requerida\nEquipamiento propio obligatorio\nProhibido cazar sin guía",
             'estado' => 'activo',
         ]);
 
@@ -161,6 +176,9 @@ class DatabaseSeeder extends Seeder
             'descripcion' => 'Finca junto al río Tajo, perfecta para caza de pato y caza menor en ribera.',
             'precio_base' => 210.00,
             'imagenes' => [],
+            'especies'  => ['Pato', 'Perdiz', 'Conejo', 'Ánade Real'],
+            'servicios' => ['Guía de caza', 'Perros de caza', 'Transporte'],
+            'normas'    => "Caza en ribera únicamente\nProhibido el uso de munición de plomo en zonas húmedas\nMáximo 6 cazadores",
             'estado' => 'activo',
         ]);
 
@@ -172,6 +190,9 @@ class DatabaseSeeder extends Seeder
             'descripcion' => 'Hacienda en plena Sierra Morena con abundante población de jabalí y ciervo ibérico.',
             'precio_base' => 780.00,
             'imagenes' => [],
+            'especies'  => ['Ciervo', 'Jabalí', 'Corzo', 'Muflón'],
+            'servicios' => ['Alojamiento', 'Guía de caza', 'Comidas incluidas', 'Procesado de piezas', 'Fotografía'],
+            'normas'    => "Licencia de caza mayor obligatoria\nSolo rececho individual o en parejas\nReserva mínima de 2 días\nProhibido cazar hembras",
             'estado' => 'activo',
         ]);
 

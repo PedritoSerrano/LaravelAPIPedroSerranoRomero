@@ -95,4 +95,78 @@ class ReservaController extends Controller
         $reserva->delete();
         return response()->json(['message' => 'Reserva eliminada exitosamente'], 200);
     }
+
+    /**
+     * GET /api/mis-reservas
+     * Devuelve las reservas del usuario autenticado con la finca asociada a través del evento.
+     */
+    public function misReservas(Request $request)
+    {
+        $reservas = Reserva::with(['evento.finca'])
+            ->withCount('valoraciones')
+            ->where('id_usuario', $request->user()->id)
+            ->orderBy('fecha_reserva', 'desc')
+            ->get();
+
+        return response()->json($reservas, 200);
+    }
+
+    /**
+     * POST /api/mis-reservas
+     * Crea una reserva de un día para la finca indicada.
+     * Body: { finca_id, fecha, tipo_reserva (monteria|rececho|visita), numero_personas, notas? }
+     */
+    public function crearMiReserva(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'finca_id'        => 'required|exists:fincas,id',
+            'fecha'           => 'required|date|after_or_equal:today',
+            'tipo_reserva'    => 'required|in:monteria,rececho,visita',
+            'numero_personas' => 'required|integer|min:1|max:30',
+            'notas'           => 'nullable|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user   = $request->user();
+        $fecha  = $request->input('fecha');
+        $tipo   = $request->input('tipo_reserva');
+        $finca  = \App\Models\Finca::findOrFail($request->input('finca_id'));
+
+        // Buscar o crear un evento para esta finca/fecha/tipo
+        $evento = \App\Models\Evento::firstOrCreate(
+            [
+                'id_finca'    => $finca->id,
+                'fecha_inicio' => $fecha,
+                'tipo'        => $tipo,
+            ],
+            [
+                'titulo'      => ucfirst(str_replace('monteria', 'montería', $tipo)) . ' - ' . $fecha,
+                'descripcion' => 'Jornada de ' . $tipo . ' en ' . $finca->nombre,
+                'fecha_fin'   => $fecha,
+                'precio'      => $finca->precio_base ?? 0,
+                'plazas_max'  => 30,
+                'estado'      => 'activo',
+            ]
+        );
+
+        $reserva = Reserva::create([
+            'id_evento'       => $evento->id,
+            'id_usuario'      => $user->id,
+            'fecha_reserva'   => $fecha,
+            'estado'          => 'pendiente',
+            'metodo_pago'     => 'tarjeta',
+            'tipo_reserva'    => $tipo,
+            'numero_personas' => $request->input('numero_personas'),
+        ]);
+
+        $reserva->load('evento.finca');
+
+        return response()->json([
+            'message' => 'Reserva creada correctamente',
+            'reserva' => $reserva,
+        ], 201);
+    }
 }

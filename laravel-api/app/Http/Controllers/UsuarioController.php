@@ -93,6 +93,36 @@ class UsuarioController extends Controller
     }
 
     /**
+     * Update the authenticated user's own profile.
+     */
+    public function updateMiPerfil(Request $request)
+    {
+        $user = $request->user();
+
+        $validator = Validator::make($request->all(), [
+            'nombre'    => 'sometimes|string|max:255',
+            'apellidos' => 'nullable|string|max:255',
+            'telefono'  => 'nullable|string|max:20',
+            'ubicacion' => 'nullable|string|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $data = [];
+        if ($request->has('nombre'))    $data['name']      = $request->nombre;
+        if ($request->has('apellidos')) $data['apellidos'] = $request->apellidos;
+        if ($request->has('telefono'))  $data['telefono']  = $request->telefono;
+        if ($request->has('ubicacion')) $data['ubicacion'] = $request->ubicacion;
+
+        $user->update($data);
+        $user->loadCount(['reservas', 'valoraciones']);
+
+        return response()->json($user, 200);
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy($id)
