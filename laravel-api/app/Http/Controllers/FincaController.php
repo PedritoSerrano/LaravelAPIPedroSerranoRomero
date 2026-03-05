@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Finca;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -181,7 +182,7 @@ class FincaController extends Controller
             // Handle file uploads OR plain string/array
             $imagenUrls = [];
             if ($request->hasFile('imagenes')) {
-                foreach ($request->file('imagenes') as $file) {
+                foreach (Arr::wrap($request->file('imagenes')) as $file) {
                     $path = $file->store('fincas', 'public');
                     $imagenUrls[] = '/storage/' . $path;
                 }
@@ -251,7 +252,7 @@ class FincaController extends Controller
                 // APPEND new files to the existing imagenes array
                 $existing = is_array($finca->imagenes) ? $finca->imagenes : [];
                 $urls = $existing;
-                foreach ($request->file('imagenes') as $file) {
+                foreach (Arr::wrap($request->file('imagenes')) as $file) {
                     $path = $file->store('fincas', 'public');
                     $urls[] = '/storage/' . $path;
                 }
@@ -269,6 +270,27 @@ class FincaController extends Controller
             return response()->json(['error' => 'Finca no encontrada o no tienes permiso'], 404);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Error al actualizar la finca', 'detail' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * DELETE /api/mis-fincas/{id}
+     * Elimina una finca del propietario autenticado.
+     */
+    public function eliminarMiFinca(Request $request, string $id)
+    {
+        try {
+            $finca = Finca::where('id', $id)
+                ->where('id_propietario', $request->user()->id)
+                ->firstOrFail();
+
+            $finca->delete();
+
+            return response()->json(['message' => 'Finca eliminada correctamente'], 200);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['error' => 'Finca no encontrada o no tienes permiso'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al eliminar la finca', 'detail' => $e->getMessage()], 500);
         }
     }
 

@@ -44,6 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/mis-fincas', [FincaController::class, 'storeMiFinca']);
     Route::patch('/mis-fincas/{id}/estado', [FincaController::class, 'cambiarEstadoFinca']);
     Route::patch('/mis-fincas/{id}', [FincaController::class, 'updateMiFinca']);
+    Route::delete('/mis-fincas/{id}', [FincaController::class, 'eliminarMiFinca']);
     Route::get('/mis-reservas', [ReservaController::class, 'misReservas']);
     Route::post('/mis-reservas', [ReservaController::class, 'crearMiReserva']);
     Route::get('/mis-valoraciones', [ValoracionController::class, 'misValoraciones']);
