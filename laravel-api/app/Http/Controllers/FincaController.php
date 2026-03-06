@@ -75,10 +75,8 @@ class FincaController extends Controller
         }
     }
 
-    /**
-     * GET /api/fincas/{id}/resenas
-     * Devuelve todas las reseñas de una finca específica.
-     */
+    
+
     public function resenasFinca(string $id)
     {
         try {
@@ -103,7 +101,6 @@ class FincaController extends Controller
             return response()->json(['error' => 'Error al obtener reseñas'], 500);
         }
     }
-
 
     public function update(Request $request, string $id)
     {
@@ -141,10 +138,8 @@ class FincaController extends Controller
         }
     }
 
-    /**
-     * GET /api/mis-fincas
-     * Devuelve las fincas del propietario autenticado.
-     */
+    
+
     public function misFincas(Request $request)
     {
         try {
@@ -157,12 +152,8 @@ class FincaController extends Controller
         }
     }
 
-    /**
-     * POST /api/mis-fincas
-     * Crea una nueva finca para el propietario autenticado.
-     * Acepta los campos que envía la app Flutter (superficie, precio_dia, etc.)
-     * y los mapea a los campos reales de la base de datos.
-     */
+    
+
     public function storeMiFinca(Request $request)
     {
         try {
@@ -171,7 +162,7 @@ class FincaController extends Controller
                 'descripcion' => 'nullable|string',
             ]);
 
-            // Map Flutter field names to DB column names
+            
             $ubicacion = $request->input('ubicacion')
                 ?? trim(($request->input('localidad', '') . ', ' . $request->input('provincia', '')), ', ');
 
@@ -179,7 +170,7 @@ class FincaController extends Controller
             $serviciosRaw = $request->input('servicios');
             $normasRaw    = $request->input('normas', '');
 
-            // Handle file uploads OR plain string/array
+            
             $imagenUrls = [];
             if ($request->hasFile('imagenes')) {
                 foreach (Arr::wrap($request->file('imagenes')) as $file) {
@@ -207,7 +198,7 @@ class FincaController extends Controller
             return response()->json([
                 'finca'   => $finca,
                 'message' => 'Finca creada correctamente',
-                // Debug: muestra exactamente lo que llegó al servidor
+                
                 '_debug_received' => [
                     'especies_raw'  => $especiesRaw,
                     'servicios_raw' => $serviciosRaw,
@@ -222,11 +213,8 @@ class FincaController extends Controller
         }
     }
 
-    /**
-     * PATCH /api/mis-fincas/{id}
-     * Actualiza los campos de una finca del propietario autenticado.
-     * Útil para añadir especies/servicios/normas a fincas creadas antes de la migración.
-     */
+    
+
     public function updateMiFinca(Request $request, string $id)
     {
         try {
@@ -249,7 +237,7 @@ class FincaController extends Controller
             if ($request->has('servicios'))    $data['servicios']    = $this->_processList($request->input('servicios'));
             if ($request->has('normas'))       $data['normas']       = $request->input('normas');
             if ($request->hasFile('imagenes')) {
-                // APPEND new files to the existing imagenes array
+                
                 $existing = is_array($finca->imagenes) ? $finca->imagenes : [];
                 $urls = $existing;
                 foreach (Arr::wrap($request->file('imagenes')) as $file) {
@@ -273,10 +261,8 @@ class FincaController extends Controller
         }
     }
 
-    /**
-     * DELETE /api/mis-fincas/{id}
-     * Elimina una finca del propietario autenticado.
-     */
+    
+
     public function eliminarMiFinca(Request $request, string $id)
     {
         try {
@@ -294,7 +280,7 @@ class FincaController extends Controller
         }
     }
 
-    /** Normaliza el campo imagenes: acepta array, string CSV, o null. */
+    
     private function _processImagenes($imagenes): ?array
     {
         if (is_array($imagenes)) return $imagenes;
@@ -304,10 +290,8 @@ class FincaController extends Controller
         return null;
     }
 
-    /**
-     * PATCH /api/mis-fincas/{id}/estado
-     * Cambia el estado (activa / pausada / inactiva) de una finca del propietario.
-     */
+    
+
     public function cambiarEstadoFinca(Request $request, string $id)
     {
         try {
@@ -327,7 +311,7 @@ class FincaController extends Controller
         }
     }
 
-    /** Normaliza un campo lista (especies/servicios): acepta array, string CSV, o null. */
+    
     private function _processList($value): ?array
     {
         if (is_array($value)) return array_filter(array_map('trim', $value));

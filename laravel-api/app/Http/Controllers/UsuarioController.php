@@ -9,17 +9,15 @@ use Illuminate\Support\Facades\Hash;
 
 class UsuarioController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    
+
     public function index()
     {
         return response()->json(User::all(), 200);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -42,9 +40,8 @@ class UsuarioController extends Controller
         return response()->json($usuario, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+    
+
     public function show($id)
     {
         $usuario = User::find($id);
@@ -56,9 +53,8 @@ class UsuarioController extends Controller
         return response()->json($usuario, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    
+
     public function update(Request $request, $id)
     {
         $usuario = User::find($id);
@@ -81,7 +77,7 @@ class UsuarioController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // ¡AQUÍ ESTABA LA CLAVE! Ahora recogemos todos los campos:
+        
         $data = $request->only(['name', 'email', 'role', 'apellidos', 'estado', 'telefono']);
         
         if ($request->has('password')) {
@@ -92,9 +88,8 @@ class UsuarioController extends Controller
         return response()->json($usuario, 200);
     }
 
-    /**
-     * Update the authenticated user's own profile.
-     */
+    
+
     public function updateMiPerfil(Request $request)
     {
         $user = $request->user();
@@ -122,9 +117,8 @@ class UsuarioController extends Controller
         return response()->json($user, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    
+
     public function destroy($id)
     {
         $usuario = User::find($id);

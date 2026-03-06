@@ -11,12 +11,10 @@ use App\Http\Controllers\ValoracionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Rutas de autenticación
 Route::post('/register', [RegisteredUserController::class, 'store']);
 Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth:sanctum');
 
-// Rutas públicas sin autenticación
 Route::apiResource('usuarios', UsuarioController::class);
 Route::apiResource('fincas', FincaController::class);
 Route::get('/fincas/{id}/resenas', [FincaController::class, 'resenasFinca']);
@@ -25,7 +23,6 @@ Route::apiResource('reservas', ReservaController::class);
 Route::apiResource('valoraciones', ValoracionController::class);
 Route::apiResource('comprovantes', ComprovanteController::class);
 
-// Ruta protegida con autenticación Sanctum
 Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
     $user = $request->user()->loadCount(['reservas', 'valoraciones', 'fincas']);
     return $user;
@@ -39,7 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('Usuario', UsuarioController::class);
     Route::apiResource('Valoracion', ValoracionController:: class);
 
-    // Rutas personalizadas del usuario autenticado
+    
     Route::get('/mis-fincas', [FincaController::class, 'misFincas']);
     Route::post('/mis-fincas', [FincaController::class, 'storeMiFinca']);
     Route::patch('/mis-fincas/{id}/estado', [FincaController::class, 'cambiarEstadoFinca']);

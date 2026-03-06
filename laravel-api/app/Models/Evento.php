@@ -31,7 +31,7 @@ class Evento extends Model
 
     public $timestamps = true;
 
-    // Relaciones
+    
     public function finca(): BelongsTo
     {
         return $this->belongsTo(Finca::class, 'id_finca');

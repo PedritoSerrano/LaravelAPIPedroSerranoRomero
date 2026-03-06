@@ -26,7 +26,7 @@ class Comprovante extends Model
 
     public $timestamps = true;
 
-    // Relaciones
+    
     public function reserva(): BelongsTo
     {
         return $this->belongsTo(Reserva::class, 'id_reserva');

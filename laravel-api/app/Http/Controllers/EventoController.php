@@ -8,18 +8,16 @@ use Illuminate\Support\Facades\Validator;
 
 class EventoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    
+
     public function index()
     {
         $eventos = Evento::with(['finca', 'reservas'])->get();
         return response()->json($eventos, 200);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -42,9 +40,8 @@ class EventoController extends Controller
         return response()->json($evento, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+    
+
     public function show($id)
     {
         $evento = Evento::with(['finca', 'reservas'])->find($id);
@@ -56,9 +53,8 @@ class EventoController extends Controller
         return response()->json($evento, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    
+
     public function update(Request $request, $id)
     {
         $evento = Evento::find($id);
@@ -87,9 +83,8 @@ class EventoController extends Controller
         return response()->json($evento, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    
+
     public function destroy($id)
     {
         $evento = Evento::find($id);

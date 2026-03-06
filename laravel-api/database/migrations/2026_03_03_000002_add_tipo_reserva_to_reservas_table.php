@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('reservas', function (Blueprint $table) {
-            $table->string('tipo_reserva')->nullable()->after('estado'); // monteria | rececho | visita
+            $table->string('tipo_reserva')->nullable()->after('estado'); 
             $table->unsignedInteger('numero_personas')->default(1)->after('tipo_reserva');
         });
     }

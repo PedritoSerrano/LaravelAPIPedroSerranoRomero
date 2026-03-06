@@ -8,18 +8,16 @@ use Illuminate\Support\Facades\Validator;
 
 class ComprovanteController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    
+
     public function index()
     {
         $comprovantes = Comprovante::with(['reserva'])->get();
         return response()->json($comprovantes, 200);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -40,9 +38,8 @@ class ComprovanteController extends Controller
         return response()->json($comprovante, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+    
+
     public function show($id)
     {
         $comprovante = Comprovante::with(['reserva'])->find($id);
@@ -54,9 +51,8 @@ class ComprovanteController extends Controller
         return response()->json($comprovante, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    
+
     public function update(Request $request, $id)
     {
         $comprovante = Comprovante::find($id);
@@ -83,9 +79,8 @@ class ComprovanteController extends Controller
         return response()->json($comprovante, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    
+
     public function destroy($id)
     {
         $comprovante = Comprovante::find($id);

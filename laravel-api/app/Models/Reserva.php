@@ -28,7 +28,7 @@ class Reserva extends Model
 
     public $timestamps = true;
 
-    // Relaciones
+    
     public function evento(): BelongsTo
     {
         return $this->belongsTo(Evento::class, 'id_evento');

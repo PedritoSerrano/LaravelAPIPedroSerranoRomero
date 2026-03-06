@@ -24,7 +24,7 @@ class Valoracion extends Model
 
     public $timestamps = true;
 
-    // Relaciones
+    
     public function reserva(): BelongsTo
     {
         return $this->belongsTo(Reserva::class, 'id_reserva');
@@ -32,6 +32,6 @@ class Valoracion extends Model
 
     public function usuario(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'id_usuario');
+        return $this->belongsTo(User::class, 'id_usuario');
     }
 }

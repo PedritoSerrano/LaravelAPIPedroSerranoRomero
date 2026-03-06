@@ -14,12 +14,12 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
+    
+
+
     public function run(): void
     {
-        // Usuario administrador
+        
         $admin = User::create([
             'name'     => 'Administrador',
             'email'    => 'admin@example.com',
@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '600000001',
         ]);
 
-        // Usuario cazador
+        
         $cazador = User::create([
             'name'     => 'Miguel Cazador',
             'email'    => 'cazador@example.com',
@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '611111111',
         ]);
 
-        // Usuario propietario
+        
         $propietario = User::create([
             'name'     => 'Carlos Propietario',
             'email'    => 'propietario@example.com',
@@ -46,7 +46,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '622222222',
         ]);
 
-        // Usuario visitante
+        
         $visitante = User::create([
             'name'     => 'Ana Visitante',
             'email'    => 'visitante@example.com',
@@ -55,7 +55,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '633333333',
         ]);
 
-        // Usuarios adicionales cazadores
+        
         $cazador2 = User::create([
             'name' => 'Javier Morales',
             'email' => 'javier.morales@example.com',
@@ -80,7 +80,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '634567890',
         ]);
 
-        // Usuarios adicionales visitantes
+        
         $visitante2 = User::create([
             'name' => 'Laura Gómez',
             'email' => 'laura.gomez@example.com',
@@ -97,7 +97,7 @@ class DatabaseSeeder extends Seeder
             'telefono' => '656789012',
         ]);
 
-        // --- FINCAS ---
+        
         $finca1 = Finca::create([
             'id_propietario' => $propietario->id,
             'nombre' => 'Finca El Robledal',
@@ -196,7 +196,7 @@ class DatabaseSeeder extends Seeder
             'estado' => 'activo',
         ]);
 
-        // --- EVENTOS ---
+        
         $evento1 = Evento::create([
             'id_finca' => $finca1->id,
             'tipo' => 'monteria',
@@ -293,42 +293,42 @@ class DatabaseSeeder extends Seeder
             'estado' => 'activo',
         ]);
 
-        // --- RESERVAS ---
-        // Evento 1 - Montería jabalí (finca1)
+        
+        
         Reserva::create(['id_evento' => $evento1->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-03-01', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
         Reserva::create(['id_evento' => $evento1->id, 'id_usuario' => $cazador2->id,   'fecha_reserva' => '2026-03-02', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
         Reserva::create(['id_evento' => $evento1->id, 'id_usuario' => $cazador3->id,   'fecha_reserva' => '2026-03-03', 'estado' => 'pendiente',  'metodo_pago' => 'tarjeta']);
 
-        // Evento 2 - Ojeo perdiz (finca2)
+        
         Reserva::create(['id_evento' => $evento2->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-03-20', 'estado' => 'pendiente',  'metodo_pago' => 'transferencia']);
         Reserva::create(['id_evento' => $evento2->id, 'id_usuario' => $cazador4->id,   'fecha_reserva' => '2026-03-21', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
         Reserva::create(['id_evento' => $evento2->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-03-22', 'estado' => 'confirmada', 'metodo_pago' => 'efectivo']);
 
-        // Evento 3 - Rececho ciervo (finca3)
+        
         Reserva::create(['id_evento' => $evento3->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-04-15', 'estado' => 'confirmada', 'metodo_pago' => 'efectivo']);
         Reserva::create(['id_evento' => $evento3->id, 'id_usuario' => $cazador2->id,   'fecha_reserva' => '2026-04-16', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
 
-        // Evento 4 - Batida conejos (finca1)
+        
         Reserva::create(['id_evento' => $evento4->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-05-30', 'estado' => 'pendiente',  'metodo_pago' => 'tarjeta']);
         Reserva::create(['id_evento' => $evento4->id, 'id_usuario' => $cazador3->id,   'fecha_reserva' => '2026-05-31', 'estado' => 'confirmada', 'metodo_pago' => 'efectivo']);
         Reserva::create(['id_evento' => $evento4->id, 'id_usuario' => $visitante2->id, 'fecha_reserva' => '2026-06-01', 'estado' => 'pendiente',  'metodo_pago' => 'transferencia']);
 
-        // Evento 5 - Gran Montería Gamo (finca4)
+        
         Reserva::create(['id_evento' => $evento5->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-09-10', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
         Reserva::create(['id_evento' => $evento5->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-09-12', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
         Reserva::create(['id_evento' => $evento5->id, 'id_usuario' => $cazador4->id,   'fecha_reserva' => '2026-09-13', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
         Reserva::create(['id_evento' => $evento5->id, 'id_usuario' => $visitante3->id, 'fecha_reserva' => '2026-09-14', 'estado' => 'pendiente',  'metodo_pago' => 'efectivo']);
 
-        // Evento 6 - Rececho corzo (finca5)
+        
         Reserva::create(['id_evento' => $evento6->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-04-01', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
         Reserva::create(['id_evento' => $evento6->id, 'id_usuario' => $cazador2->id,   'fecha_reserva' => '2026-04-02', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
 
-        // Evento 7 - Jornada pato (finca6)
+        
         Reserva::create(['id_evento' => $evento7->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-11-01', 'estado' => 'pendiente',  'metodo_pago' => 'efectivo']);
         Reserva::create(['id_evento' => $evento7->id, 'id_usuario' => $visitante2->id, 'fecha_reserva' => '2026-11-02', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
         Reserva::create(['id_evento' => $evento7->id, 'id_usuario' => $cazador3->id,   'fecha_reserva' => '2026-11-03', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
 
-        // Evento 8 - Montería Sierra Morena (finca7)
+        
         Reserva::create(['id_evento' => $evento8->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-11-20', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
         Reserva::create(['id_evento' => $evento8->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-11-22', 'estado' => 'pendiente',  'metodo_pago' => 'tarjeta']);
         Reserva::create(['id_evento' => $evento8->id, 'id_usuario' => $cazador4->id,   'fecha_reserva' => '2026-11-23', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);

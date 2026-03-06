@@ -12,7 +12,7 @@ class ReservasPasadasSeeder extends Seeder
 {
     public function run(): void
     {
-        // Recuperar fincas existentes (creadas por DatabaseSeeder)
+        
         $fincas = Finca::all();
         if ($fincas->isEmpty()) {
             $this->command->error('No hay fincas en la BD. Ejecuta primero DatabaseSeeder.');
@@ -24,7 +24,7 @@ class ReservasPasadasSeeder extends Seeder
         $f3 = $fincas->get(2) ?? $f1;
         $f4 = $fincas->get(3) ?? $f2;
 
-        // ─── Eventos pasados ───────────────────────────────────────
+        
         $eventoPasado1 = Evento::create([
             'id_finca'    => $f1->id,
             'tipo'        => 'monteria',
@@ -73,7 +73,7 @@ class ReservasPasadasSeeder extends Seeder
             'estado'       => 'finalizado',
         ]);
 
-        // ─── Usuarios ──────────────────────────────────────────────
+        
         $usuarios = User::where('role', '!=', 'admin')
             ->where('role', '!=', 'propietario')
             ->get();
@@ -83,12 +83,12 @@ class ReservasPasadasSeeder extends Seeder
             return;
         }
 
-        // Eventos en rotación para repartir variedad
+        
         $eventos = [$eventoPasado1, $eventoPasado2, $eventoPasado3, $eventoPasado4];
         $metodos = ['tarjeta', 'transferencia', 'efectivo'];
 
         foreach ($usuarios as $idx => $usuario) {
-            // Reserva 1: primer evento asignado al usuario
+            
             Reserva::create([
                 'id_evento'       => $eventos[$idx % 4]->id,
                 'id_usuario'      => $usuario->id,
@@ -99,7 +99,7 @@ class ReservasPasadasSeeder extends Seeder
                 'numero_personas' => 1,
             ]);
 
-            // Reserva 2: segundo evento (rotado)
+            
             Reserva::create([
                 'id_evento'       => $eventos[($idx + 2) % 4]->id,
                 'id_usuario'      => $usuario->id,

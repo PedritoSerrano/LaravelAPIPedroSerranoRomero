@@ -8,18 +8,16 @@ use Illuminate\Support\Facades\Validator;
 
 class ReservaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    
+
     public function index()
     {
         $reservas = Reserva::with(['evento', 'usuario', 'comprobante', 'valoraciones'])->get();
         return response()->json($reservas, 200);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -39,9 +37,8 @@ class ReservaController extends Controller
         return response()->json($reserva, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+    
+
     public function show($id)
     {
         $reserva = Reserva::with(['evento', 'usuario', 'comprobante', 'valoraciones'])->find($id);
@@ -53,9 +50,8 @@ class ReservaController extends Controller
         return response()->json($reserva, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    
+
     public function update(Request $request, $id)
     {
         $reserva = Reserva::find($id);
@@ -81,9 +77,8 @@ class ReservaController extends Controller
         return response()->json($reserva, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    
+
     public function destroy($id)
     {
         $reserva = Reserva::find($id);
@@ -96,10 +91,8 @@ class ReservaController extends Controller
         return response()->json(['message' => 'Reserva eliminada exitosamente'], 200);
     }
 
-    /**
-     * GET /api/mis-reservas
-     * Devuelve las reservas del usuario autenticado con la finca asociada a través del evento.
-     */
+    
+
     public function misReservas(Request $request)
     {
         $reservas = Reserva::with(['evento.finca'])
@@ -111,11 +104,8 @@ class ReservaController extends Controller
         return response()->json($reservas, 200);
     }
 
-    /**
-     * POST /api/mis-reservas
-     * Crea una reserva de un día para la finca indicada.
-     * Body: { finca_id, fecha, tipo_reserva (monteria|rececho|visita), numero_personas, notas? }
-     */
+    
+
     public function crearMiReserva(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -135,7 +125,7 @@ class ReservaController extends Controller
         $tipo   = $request->input('tipo_reserva');
         $finca  = \App\Models\Finca::findOrFail($request->input('finca_id'));
 
-        // Buscar o crear un evento para esta finca/fecha/tipo
+        
         $evento = \App\Models\Evento::firstOrCreate(
             [
                 'id_finca'    => $finca->id,
