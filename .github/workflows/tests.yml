@@ -1,0 +1,74 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.4']
+    defaults:
+      run:
+        working-directory: laravel-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite, pdo_mysql, gd
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: composer audit
+      - run: cp .env.example .env
+      - run: php artisan test
+
+  mariadb:
+    name: Migraciones y datos en MariaDB
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: laravel-api
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: fuerza_natural
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 1
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan migrate --seed --force
+
+  demo:
+    name: La demo arranca en Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t api laravel-api
+      - run: |
+          docker run -d --name api -p 8000:8000 \
+            -e APP_ENV=production -e APP_DEMO=true \
+            -e DB_CONNECTION=sqlite -e DB_DATABASE=/var/www/html/database/demo.sqlite \
+            -e CACHE_STORE=file -e SESSION_DRIVER=file -e LOG_CHANNEL=stderr api
+          curl --retry 20 --retry-delay 2 --retry-all-errors --fail --silent http://localhost:8000/api/fincas | grep "El Robledal"
+      - if: failure()
+        run: docker logs api

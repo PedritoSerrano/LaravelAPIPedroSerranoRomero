@@ -34,15 +34,21 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! Auth::validate($this->only('email', 'password'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'email' => 'El email o la contraseña no son correctos.',
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // Se comprueba después de la contraseña para no revelar a terceros el estado de una cuenta.
+        $user = Auth::getLastAttempted();
+        abort_if($user->estaBloqueado(), 403, 'Tu cuenta no está activa. Contacta con soporte.');
+
+        Auth::login($user, $this->boolean('remember'));
     }
 
     
@@ -58,10 +64,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'email' => "Demasiados intentos. Prueba otra vez en $seconds segundos.",
         ]);
     }
 

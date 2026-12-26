@@ -6,20 +6,20 @@ use App\Models\User;
 use App\Models\Finca;
 use App\Models\Evento;
 use App\Models\Reserva;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Valoracion;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    
-
-
+    /** Cuentas y datos de ejemplo. Sus contraseñas son públicas: solo para desarrollo y demos. */
     public function run(): void
     {
-        
+        if (app()->isProduction() && ! config('app.demo')) {
+            throw new \RuntimeException('Los datos de ejemplo no se cargan en producción.');
+        }
+
         $admin = User::create([
             'name'     => 'Administrador',
             'email'    => 'admin@example.com',
@@ -28,7 +28,6 @@ class DatabaseSeeder extends Seeder
             'telefono' => '600000001',
         ]);
 
-        
         $cazador = User::create([
             'name'     => 'Miguel Cazador',
             'email'    => 'cazador@example.com',
@@ -37,16 +36,15 @@ class DatabaseSeeder extends Seeder
             'telefono' => '611111111',
         ]);
 
-        
         $propietario = User::create([
             'name'     => 'Carlos Propietario',
             'email'    => 'propietario@example.com',
             'password' => Hash::make('propietario123'),
             'role'     => 'propietario',
             'telefono' => '622222222',
+            'nombre_comercial' => 'Monterías Los Quejigos',
         ]);
 
-        
         $visitante = User::create([
             'name'     => 'Ana Visitante',
             'email'    => 'visitante@example.com',
@@ -55,7 +53,6 @@ class DatabaseSeeder extends Seeder
             'telefono' => '633333333',
         ]);
 
-        
         $cazador2 = User::create([
             'name' => 'Javier Morales',
             'email' => 'javier.morales@example.com',
@@ -80,7 +77,6 @@ class DatabaseSeeder extends Seeder
             'telefono' => '634567890',
         ]);
 
-        
         $visitante2 = User::create([
             'name' => 'Laura Gómez',
             'email' => 'laura.gomez@example.com',
@@ -97,242 +93,233 @@ class DatabaseSeeder extends Seeder
             'telefono' => '656789012',
         ]);
 
-        
+        $propietaria2 = User::create([
+            'name' => 'Elena Ruiz',
+            'email' => 'elena.ruiz@example.com',
+            'password' => Hash::make('password123'),
+            'role' => 'propietario',
+            'telefono' => '667890123',
+            'nombre_comercial' => 'Recechos Sierra Morena',
+        ]);
+
         $finca1 = Finca::create([
             'id_propietario' => $propietario->id,
             'nombre' => 'Finca El Robledal',
             'ubicacion' => 'Córdoba, Andalucía',
+            'latitud' => 38.05,
+            'longitud' => -4.9,
             'extension' => 250.50,
+            'capacidad' => 10,
             'descripcion' => 'Finca de caza mayor con abundante presencia de jabalíes y ciervos.',
             'precio_base' => 350.00,
-            'imagenes' => [],
+            'imagenes' => ['/ejemplo/encinas-al-sol.jpg', '/ejemplo/encina-con-nido.jpg'],
             'especies'  => ['Ciervo', 'Jabalí', 'Corzo'],
             'servicios' => ['Alojamiento', 'Guía de caza', 'Comidas incluidas'],
             'normas'    => "Licencia de caza obligatoria\nProhibido cazar en zonas señalizadas\nMáximo 10 cazadores por jornada",
-            'estado' => 'activo',
+            'estado' => 'activa',
         ]);
 
         $finca2 = Finca::create([
             'id_propietario' => $propietario->id,
             'nombre' => 'Dehesa Los Pinos',
-            'ubicacion' => 'Extremadura, Cáceres',
+            'ubicacion' => 'Cáceres, Extremadura',
+            'latitud' => 39.6,
+            'longitud' => -6.2,
             'extension' => 400.00,
+            'capacidad' => 8,
             'descripcion' => 'Extensa dehesa con encinas y alcornoques, ideal para caza menor.',
             'precio_base' => 180.00,
-            'imagenes' => [],
+            'imagenes' => ['/ejemplo/dehesa-en-invierno.jpg', '/ejemplo/entrada-dehesa.jpg'],
             'especies'  => ['Perdiz', 'Conejo', 'Liebre', 'Codorniz'],
             'servicios' => ['Guía de caza', 'Perros de caza', 'Transporte'],
             'normas'    => "Caza menor únicamente\nRespetar los acotados señalizados\nMáximo 8 cazadores",
-            'estado' => 'activo',
+            'estado' => 'activa',
         ]);
 
         $finca3 = Finca::create([
             'id_propietario' => $propietario->id,
             'nombre' => 'Monte Sierra Verde',
             'ubicacion' => 'Toledo, Castilla-La Mancha',
+            'latitud' => 39.6,
+            'longitud' => -4.35,
             'extension' => 180.75,
             'descripcion' => 'Monte bajo con perdices y conejos en abundancia.',
             'precio_base' => 120.00,
-            'imagenes' => [],
+            'imagenes' => ['/ejemplo/monte-bajo.jpg', '/ejemplo/perdiz-roja.jpg'],
             'especies'  => ['Perdiz', 'Conejo', 'Liebre'],
             'servicios' => ['Guía de caza', 'Perros de caza'],
             'normas'    => "Licencia de caza menor obligatoria\nNo usar rehala sin autorización",
-            'estado' => 'activo',
+            'estado' => 'activa',
         ]);
 
         $finca4 = Finca::create([
             'id_propietario' => $propietario->id,
             'nombre' => 'Cortijo La Encina',
             'ubicacion' => 'Sevilla, Andalucía',
+            'latitud' => 37.8,
+            'longitud' => -5.75,
             'extension' => 320.00,
+            'capacidad' => 12,
             'descripcion' => 'Cortijo tradicional rodeado de encinas centenarias, ideal para montería de ciervo y gamo.',
             'precio_base' => 420.00,
-            'imagenes' => [],
+            'imagenes' => ['/ejemplo/encinas-y-estanque.jpg', '/ejemplo/encina-en-el-monte.jpg'],
             'especies'  => ['Ciervo', 'Gamo', 'Corzo', 'Jabalí'],
             'servicios' => ['Alojamiento', 'Guía de caza', 'Comidas incluidas', 'Procesado de piezas'],
             'normas'    => "Se requiere licencia nacional\nProhibido disparar desde vehículos\nRespetar todos los acotados\nMáximo 12 cazadores",
-            'estado' => 'activo',
+            'estado' => 'activa',
         ]);
 
         $finca5 = Finca::create([
-            'id_propietario' => $propietario->id,
+            'id_propietario' => $propietaria2->id,
             'nombre' => 'Reserva Valdepeñas',
             'ubicacion' => 'Ciudad Real, Castilla-La Mancha',
+            'latitud' => 38.75,
+            'longitud' => -3.35,
             'extension' => 550.00,
             'descripcion' => 'Gran reserva de caza con amplia variedad de especies: jabalí, ciervo, corzo y perdiz.',
             'precio_base' => 650.00,
-            'imagenes' => [],
+            'imagenes' => ['/ejemplo/llanura-con-encinas.jpg'],
             'especies'  => ['Ciervo', 'Jabalí', 'Corzo', 'Perdiz'],
             'servicios' => ['Alojamiento', 'Transporte', 'Guía de caza', 'Comidas incluidas', 'Procesado de piezas'],
             'normas'    => "Licencia nacional obligatoria\nExperiencia de caza mayor requerida\nEquipamiento propio obligatorio\nProhibido cazar sin guía",
-            'estado' => 'activo',
+            'estado' => 'activa',
         ]);
 
         $finca6 = Finca::create([
             'id_propietario' => $propietario->id,
             'nombre' => 'Finca Ribera del Tajo',
             'ubicacion' => 'Guadalajara, Castilla-La Mancha',
+            'latitud' => 40.7,
+            'longitud' => -2.35,
             'extension' => 210.30,
+            'capacidad' => 6,
             'descripcion' => 'Finca junto al río Tajo, perfecta para caza de pato y caza menor en ribera.',
             'precio_base' => 210.00,
-            'imagenes' => [],
+            'imagenes' => ['/ejemplo/arroyo.jpg'],
             'especies'  => ['Pato', 'Perdiz', 'Conejo', 'Ánade Real'],
             'servicios' => ['Guía de caza', 'Perros de caza', 'Transporte'],
             'normas'    => "Caza en ribera únicamente\nProhibido el uso de munición de plomo en zonas húmedas\nMáximo 6 cazadores",
-            'estado' => 'activo',
+            'estado' => 'activa',
         ]);
 
         $finca7 = Finca::create([
-            'id_propietario' => $propietario->id,
+            'id_propietario' => $propietaria2->id,
             'nombre' => 'Hacienda Sierra Morena',
             'ubicacion' => 'Jaén, Andalucía',
+            'latitud' => 38.24,
+            'longitud' => -4.03,
             'extension' => 680.00,
+            'capacidad' => 4,
             'descripcion' => 'Hacienda en plena Sierra Morena con abundante población de jabalí y ciervo ibérico.',
             'precio_base' => 780.00,
-            'imagenes' => [],
+            'imagenes' => ['/ejemplo/ciervo.jpg', '/ejemplo/sierra-al-amanecer.jpg', '/ejemplo/valle-de-roca.jpg'],
             'especies'  => ['Ciervo', 'Jabalí', 'Corzo', 'Muflón'],
             'servicios' => ['Alojamiento', 'Guía de caza', 'Comidas incluidas', 'Procesado de piezas', 'Fotografía'],
             'normas'    => "Licencia de caza mayor obligatoria\nSolo rececho individual o en parejas\nReserva mínima de 2 días\nProhibido cazar hembras",
-            'estado' => 'activo',
+            'estado' => 'activa',
         ]);
 
-        
-        $evento1 = Evento::create([
-            'id_finca' => $finca1->id,
-            'tipo' => 'monteria',
-            'titulo' => 'Monteria de jabali - Primavera',
-            'descripcion' => 'Jornada de caza mayor de jabali con recechos incluidos.',
-            'fecha_inicio' => '2026-03-15',
-            'fecha_fin' => '2026-03-15',
-            'precio' => 350.00,
-            'plazas_max' => 10,
-            'estado' => 'activo',
+        Finca::query()->update([
+            'senal_porcentaje' => 30,
+            'instrucciones_pago' => 'Bizum al 600 000 000 (de ejemplo) con tu nombre y la fecha.',
         ]);
+        $finca5->update(['admite_peticiones' => false]);
 
-        $evento2 = Evento::create([
-            'id_finca' => $finca2->id,
-            'tipo' => 'ojeo',
-            'titulo' => 'Ojeo de perdiz roja',
-            'descripcion' => 'Caza menor en batida con perdices rojas.',
-            'fecha_inicio' => '2026-04-05',
-            'fecha_fin' => '2026-04-05',
-            'precio' => 180.00,
-            'plazas_max' => 8,
+        // Fechas relativas a hoy: siempre hay jornadas pasadas y futuras.
+        $hoy = Carbon::today();
+        $eventos = collect([
+            // finca, tipo, título, días desde hoy, precio, plazas
+            [$finca3, 'rececho', 'Rececho en Sierra Verde', -130, 120, 4],
+            [$finca2, 'monteria', 'Montería en Los Pinos', -95, 180, 8],
+            [$finca6, 'visita', 'Visita a la ribera del Tajo', -60, 210, 6],
+            [$finca4, 'monteria', 'Montería de gamo', -32, 420, 12],
+            [$finca1, 'monteria', 'Montería de jabalí', -12, 350, 10],
+            [$finca7, 'rececho', 'Rececho en Sierra Morena', 9, 780, 4],
+            [$finca1, 'monteria', 'Montería de invierno', 18, 350, 10],
+            [$finca5, 'rececho', 'Rececho de corzo', 27, 650, 3],
+            [$finca4, 'monteria', 'Montería de cierre', 41, 420, 12],
+            [$finca2, 'monteria', 'Batida en Los Pinos', 6, 180, 8],
+            [$finca3, 'rececho', 'Rececho de invierno', 14, 120, 4],
+            [$finca6, 'visita', 'Visita a la ribera', 22, 210, 6],
+            [$finca2, 'monteria', 'Montería de febrero', 36, 180, 8],
+            [$finca7, 'rececho', 'Rececho de muflón', 33, 780, 4],
+        ])->map(fn (array $e) => Evento::create([
+            'id_finca' => $e[0]->id,
+            'tipo' => $e[1],
+            'titulo' => $e[2],
+            'descripcion' => 'Jornada de ejemplo en ' . $e[0]->nombre . '.',
+            'fecha_inicio' => $hoy->copy()->addDays($e[3]),
+            'fecha_fin' => $hoy->copy()->addDays($e[3]),
+            'precio' => $e[4],
+            'plazas_max' => $e[5],
             'estado' => 'activo',
-        ]);
+        ]));
 
-        $evento3 = Evento::create([
-            'id_finca' => $finca3->id,
-            'tipo' => 'rececho',
-            'titulo' => 'Rececho de ciervo',
-            'descripcion' => 'Rececho individual de ciervo en monte sierra.',
-            'fecha_inicio' => '2026-05-10',
-            'fecha_fin' => '2026-05-10',
-            'precio' => 500.00,
-            'plazas_max' => 4,
-            'estado' => 'activo',
-        ]);
+        $reservas = [
+            // evento, usuario, personas, estado, nota, valoración y comentario
+            [0, $cazador, 2, 'completada', null, 5, 'Guía muy atento y mucha perdiz.'],
+            [0, $visitante2, 1, 'cancelada', null, null, null],
+            [1, $cazador2, 4, 'completada', null, 4, 'Buena organización. El camino de entrada es mejorable.'],
+            [1, $cazador, 3, 'completada', null, 5, 'Repetiremos el año que viene.'],
+            [2, $visitante, 2, 'completada', null, 4, 'Un sitio precioso para ir en familia.'],
+            [3, $cazador3, 5, 'completada', 'Llegamos la noche anterior.', 5, 'El alojamiento y la comida, de diez.'],
+            [3, $cazador4, 4, 'completada', null, 3, 'Bien, aunque esperábamos más movimiento.'],
+            [4, $cazador, 4, 'completada', null, 5, 'Montería muy bien llevada.'],
+            [4, $cazador2, 3, 'completada', null, null, null],
+            [5, $cazador, 1, 'confirmada', null, null, null],
+            [5, $cazador3, 2, 'pendiente', '¿Se puede dormir en la finca?', null, null],
+            [6, $cazador, 4, 'confirmada', 'Venimos con dos perros.', null, null],
+            [6, $cazador4, 3, 'confirmada', null, null, null],
+            [6, $visitante, 3, 'confirmada', null, null, null],
+            [7, $cazador2, 2, 'pendiente', null, null, null],
+            [8, $cazador3, 6, 'confirmada', null, null, null],
+            [8, $visitante3, 2, 'pendiente', 'Somos principiantes.', null, null],
+            [9, $cazador2, 5, 'confirmada', null, null, null],
+            [9, $cazador4, 3, 'confirmada', null, null, null],
+            [10, $cazador3, 1, 'confirmada', null, null, null],
+            [11, $visitante, 4, 'confirmada', null, null, null],
+            [13, $cazador4, 2, 'confirmada', null, null, null],
+        ];
 
-        $evento4 = Evento::create([
-            'id_finca' => $finca1->id,
-            'tipo' => 'batida',
-            'titulo' => 'Batida de conejos',
-            'descripcion' => 'Batida de caza menor de conejos con perros.',
-            'fecha_inicio' => '2026-06-20',
-            'fecha_fin' => '2026-06-20',
-            'precio' => 90.00,
-            'plazas_max' => 12,
-            'estado' => 'activo',
-        ]);
+        foreach ($reservas as [$n, $usuario, $personas, $estado, $notas, $puntuacion, $comentario]) {
+            $evento = $eventos[$n];
+            $reserva = Reserva::create([
+                'id_evento' => $evento->id,
+                'id_usuario' => $usuario->id,
+                'fecha_reserva' => $evento->fecha_inicio->copy()->subDays(20)->min($hoy),
+                'estado' => $estado,
+                'metodo_pago' => 'directo',
+                'pagado' => 0,
+                'tipo_reserva' => $evento->tipo,
+                'numero_personas' => $personas,
+                'notas' => $notas,
+            ]);
 
-        $evento5 = Evento::create([
-            'id_finca' => $finca4->id,
-            'tipo' => 'monteria',
-            'titulo' => 'Gran Montería de Gamo - Otoño',
-            'descripcion' => 'Espectacular montería de gamo en las encinas del cortijo con cupo limitado.',
-            'fecha_inicio' => '2026-10-03',
-            'fecha_fin' => '2026-10-03',
-            'precio' => 420.00,
-            'plazas_max' => 15,
-            'estado' => 'activo',
-        ]);
+            // Las celebradas están pagadas; de las confirmadas, la mitad ha enviado la señal.
+            $reserva->update(['pagado' => match (true) {
+                $estado === 'completada' => $reserva->precio_total,
+                $estado === 'confirmada' && $n % 2 === 0 => $reserva->senal,
+                default => 0,
+            }]);
 
-        $evento6 = Evento::create([
-            'id_finca' => $finca5->id,
-            'tipo' => 'rececho',
-            'titulo' => 'Rececho de corzo primaveral',
-            'descripcion' => 'Rececho individual de corzo al amanecer con guía experto.',
-            'fecha_inicio' => '2026-04-20',
-            'fecha_fin' => '2026-04-21',
-            'precio' => 650.00,
-            'plazas_max' => 3,
-            'estado' => 'activo',
-        ]);
+            if ($estado === 'confirmada' && $n === 6) {
+                $reserva->update(['asistentes' => collect(range(1, $personas))->map(fn (int $i) => [
+                    'nombre' => $i === 1 ? $usuario->name : "Acompañante {$i}",
+                    'documento' => "0000000{$i}X",
+                    'licencia' => $i < 3 ? "EJEMPLO-{$i}" : null,
+                    'seguro' => $i < 3 ? 'Póliza de ejemplo' : null,
+                ])->all()]);
+            }
 
-        $evento7 = Evento::create([
-            'id_finca' => $finca6->id,
-            'tipo' => 'ojeo',
-            'titulo' => 'Jornada de pato en ribera',
-            'descripcion' => 'Caza de pato en los humedales del Tajo, madrugada y tarde.',
-            'fecha_inicio' => '2026-11-15',
-            'fecha_fin' => '2026-11-15',
-            'precio' => 210.00,
-            'plazas_max' => 6,
-            'estado' => 'activo',
-        ]);
-
-        $evento8 = Evento::create([
-            'id_finca' => $finca7->id,
-            'tipo' => 'monteria',
-            'titulo' => 'Montería Sierra Morena - Jabalí y Ciervo',
-            'descripcion' => 'Montería mixta de jabalí y ciervo ibérico en plena Sierra Morena.',
-            'fecha_inicio' => '2026-12-05',
-            'fecha_fin' => '2026-12-06',
-            'precio' => 780.00,
-            'plazas_max' => 20,
-            'estado' => 'activo',
-        ]);
-
-        
-        
-        Reserva::create(['id_evento' => $evento1->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-03-01', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento1->id, 'id_usuario' => $cazador2->id,   'fecha_reserva' => '2026-03-02', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
-        Reserva::create(['id_evento' => $evento1->id, 'id_usuario' => $cazador3->id,   'fecha_reserva' => '2026-03-03', 'estado' => 'pendiente',  'metodo_pago' => 'tarjeta']);
-
-        
-        Reserva::create(['id_evento' => $evento2->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-03-20', 'estado' => 'pendiente',  'metodo_pago' => 'transferencia']);
-        Reserva::create(['id_evento' => $evento2->id, 'id_usuario' => $cazador4->id,   'fecha_reserva' => '2026-03-21', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento2->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-03-22', 'estado' => 'confirmada', 'metodo_pago' => 'efectivo']);
-
-        
-        Reserva::create(['id_evento' => $evento3->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-04-15', 'estado' => 'confirmada', 'metodo_pago' => 'efectivo']);
-        Reserva::create(['id_evento' => $evento3->id, 'id_usuario' => $cazador2->id,   'fecha_reserva' => '2026-04-16', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
-
-        
-        Reserva::create(['id_evento' => $evento4->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-05-30', 'estado' => 'pendiente',  'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento4->id, 'id_usuario' => $cazador3->id,   'fecha_reserva' => '2026-05-31', 'estado' => 'confirmada', 'metodo_pago' => 'efectivo']);
-        Reserva::create(['id_evento' => $evento4->id, 'id_usuario' => $visitante2->id, 'fecha_reserva' => '2026-06-01', 'estado' => 'pendiente',  'metodo_pago' => 'transferencia']);
-
-        
-        Reserva::create(['id_evento' => $evento5->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-09-10', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento5->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-09-12', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
-        Reserva::create(['id_evento' => $evento5->id, 'id_usuario' => $cazador4->id,   'fecha_reserva' => '2026-09-13', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento5->id, 'id_usuario' => $visitante3->id, 'fecha_reserva' => '2026-09-14', 'estado' => 'pendiente',  'metodo_pago' => 'efectivo']);
-
-        
-        Reserva::create(['id_evento' => $evento6->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-04-01', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento6->id, 'id_usuario' => $cazador2->id,   'fecha_reserva' => '2026-04-02', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
-
-        
-        Reserva::create(['id_evento' => $evento7->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-11-01', 'estado' => 'pendiente',  'metodo_pago' => 'efectivo']);
-        Reserva::create(['id_evento' => $evento7->id, 'id_usuario' => $visitante2->id, 'fecha_reserva' => '2026-11-02', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento7->id, 'id_usuario' => $cazador3->id,   'fecha_reserva' => '2026-11-03', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
-
-        
-        Reserva::create(['id_evento' => $evento8->id, 'id_usuario' => $cazador->id,    'fecha_reserva' => '2026-11-20', 'estado' => 'confirmada', 'metodo_pago' => 'transferencia']);
-        Reserva::create(['id_evento' => $evento8->id, 'id_usuario' => $visitante->id,  'fecha_reserva' => '2026-11-22', 'estado' => 'pendiente',  'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento8->id, 'id_usuario' => $cazador4->id,   'fecha_reserva' => '2026-11-23', 'estado' => 'confirmada', 'metodo_pago' => 'tarjeta']);
-        Reserva::create(['id_evento' => $evento8->id, 'id_usuario' => $visitante3->id, 'fecha_reserva' => '2026-11-24', 'estado' => 'confirmada', 'metodo_pago' => 'efectivo']);
-        Reserva::create(['id_evento' => $evento8->id, 'id_usuario' => $cazador2->id,   'fecha_reserva' => '2026-11-25', 'estado' => 'pendiente',  'metodo_pago' => 'transferencia']);
+            if ($puntuacion) {
+                Valoracion::create([
+                    'id_reserva' => $reserva->id,
+                    'id_usuario' => $usuario->id,
+                    'puntuacion' => $puntuacion,
+                    'comentario' => $comentario,
+                    'fecha_valoracion' => $evento->fecha_inicio->copy()->addDays(2),
+                ]);
+            }
+        }
     }
 }

@@ -4,7 +4,7 @@ return [
 
     
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Fuerza Natural'),
 
     
 
@@ -16,7 +16,10 @@ return [
 
     
 
-    'url' => env('APP_URL', 'http://localhost/sacristanweb'),
+    // Demo pública: permite cargar los datos de ejemplo en producción.
+    'demo' => (bool) env('APP_DEMO', false),
+
+    'url' => env('APP_URL', 'http://localhost'),
 
     
 
@@ -24,7 +27,10 @@ return [
 
     
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Adónde apuntan los enlaces de los correos.
+    'frontend_url' => rtrim(env('FRONTEND_URL', 'http://localhost:4200'), '/'),
+
+    'locale' => env('APP_LOCALE', 'es'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

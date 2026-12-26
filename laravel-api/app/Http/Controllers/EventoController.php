@@ -3,97 +3,210 @@
 namespace App\Http\Controllers;
 
 use App\Models\Evento;
+use App\Models\Finca;
+use App\Models\Reserva;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
+/** Jornadas del panel. Todo pasa por el ámbito "de": cada organizador solo alcanza las de sus fincas. */
 class EventoController extends Controller
 {
-    
+    private const REGLAS = [
+        'id_finca' => 'required|integer|exists:fincas,id',
+        'tipo' => 'required|in:monteria,rececho,visita',
+        'titulo' => 'nullable|string|max:255',
+        'descripcion' => 'nullable|string|max:2000',
+        'fecha_inicio' => 'required|date|after_or_equal:today',
+        'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio',
+        'precio' => 'required|numeric|min:0|max:99999',
+        'plazas_max' => 'required|integer|min:1|max:500',
+        'estado' => 'sometimes|in:activo,cancelado',
+    ];
 
-    public function index()
+    private const REPETIDA = 'Esa finca ya tiene una jornada de ese tipo ese día.';
+
+    public function index(Request $request)
     {
-        $eventos = Evento::with(['finca', 'reservas'])->get();
-        return response()->json($eventos, 200);
+        return response()->json(Evento::de($request->user())->with(['finca', 'reservas'])->get());
     }
 
-    
+    public function show(Request $request, string $id)
+    {
+        return response()->json(Evento::de($request->user())->with(['finca', 'reservas'])->findOrFail($id));
+    }
 
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'id_finca' => 'required|exists:fincas,id',
-            'tipo' => 'required|string',
-            'titulo' => 'required|string|max:255',
-            'descripcion' => 'required|string',
-            'fecha_inicio' => 'required|date',
-            'fecha_fin' => 'required|date|after_or_equal:fecha_inicio',
-            'precio' => 'required|numeric|min:0',
-            'plazas_max' => 'required|integer|min:1',
-            'estado' => 'required|string',
-        ]);
+        $datos = $request->validate(self::REGLAS);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
+        $evento = DB::transaction(function () use ($request, $datos) {
+            $finca = $this->fincaPropia($request, $datos['id_finca']);
+            $this->sinRepetir($finca->id, $datos['fecha_inicio'], $datos['tipo']);
 
-        $evento = Evento::create($request->all());
+            $titulo = ($datos['titulo'] ?? null) ?: Evento::NOMBRES[$datos['tipo']]." en {$finca->nombre}";
+
+            return Evento::create([
+                ...$datos,
+                'titulo' => $titulo,
+                'descripcion' => ($datos['descripcion'] ?? null) ?: $titulo,
+                'fecha_fin' => $datos['fecha_fin'] ?? $datos['fecha_inicio'],
+                'estado' => $datos['estado'] ?? 'activo',
+            ]);
+        });
+
         return response()->json($evento, 201);
     }
 
-    
-
-    public function show($id)
+    public function update(Request $request, string $id)
     {
-        $evento = Evento::with(['finca', 'reservas'])->find($id);
-        
-        if (!$evento) {
-            return response()->json(['message' => 'Evento no encontrado'], 404);
-        }
+        $reglas = array_map(fn ($regla) => str_replace('required|', 'sometimes|required|', $regla), self::REGLAS);
+        // La fecha de una jornada pasada se puede reenviar sin cambiarla.
+        $reglas['fecha_inicio'] = 'sometimes|required|date';
+        $datos = array_filter($request->validate($reglas), fn ($valor) => $valor !== null);
 
-        return response()->json($evento, 200);
+        $evento = DB::transaction(function () use ($request, $id, $datos) {
+            $evento = Evento::de($request->user())->lockForUpdate()->findOrFail($id);
+            $dia = $evento->fecha_inicio->toDateString();
+            $evento->fill($datos);
+
+            $cambiaDia = $evento->fecha_inicio->toDateString() !== $dia;
+            $cambiaLoReservado = $cambiaDia || $evento->isDirty(['id_finca', 'tipo']);
+            $ocupadas = $evento->plazasOcupadas();
+
+            if ($cambiaLoReservado) {
+                if ($ocupadas > 0) {
+                    throw ValidationException::withMessages(['fecha_inicio' => 'Ya hay reservas: no se puede cambiar la finca, el día ni el tipo. Cancela la jornada y crea otra.']);
+                }
+                if ($cambiaDia && $evento->fecha_inicio->isBefore(today())) {
+                    throw ValidationException::withMessages(['fecha_inicio' => 'La fecha no puede ser anterior a hoy.']);
+                }
+                $this->fincaPropia($request, $evento->id_finca);
+                $this->sinRepetir($evento->id_finca, $evento->fecha_inicio, $evento->tipo, $evento->id);
+                if (! isset($datos['fecha_fin'])) {
+                    $evento->fecha_fin = $evento->fecha_inicio;
+                }
+            }
+
+            if ($evento->plazas_max < $ocupadas) {
+                throw ValidationException::withMessages(['plazas_max' => "Ya hay {$ocupadas} plazas reservadas."]);
+            }
+            if ($evento->isDirty('estado') && $evento->estado === 'cancelado' && $ocupadas > 0) {
+                throw ValidationException::withMessages(['estado' => 'Hay reservas: usa "Cancelar jornada" para avisar a los clientes.']);
+            }
+
+            // Guardarla desde el panel es publicarla, aunque naciera de una petición.
+            $evento->a_peticion = false;
+            $evento->save();
+
+            return $evento;
+        });
+
+        return response()->json($evento);
     }
 
-    
-
-    public function update(Request $request, $id)
+    /** Suspende la jornada, cancela sus reservas y avisa a cada cliente. */
+    public function cancelar(Request $request, string $id)
     {
-        $evento = Evento::find($id);
+        [$evento, $reservas] = DB::transaction(function () use ($request, $id) {
+            $evento = Evento::de($request->user())->lockForUpdate()->findOrFail($id);
+            if ($evento->fecha_inicio->isBefore(today())) {
+                throw ValidationException::withMessages(['estado' => 'Esa jornada ya se ha celebrado.']);
+            }
 
-        if (!$evento) {
-            return response()->json(['message' => 'Evento no encontrado'], 404);
-        }
+            $evento->update(['estado' => 'cancelado']);
+            $reservas = $evento->reservas()->whereIn('estado', ['pendiente', 'confirmada'])->get();
+            $reservas->each->cancelar('finca');
 
-        $validator = Validator::make($request->all(), [
-            'id_finca' => 'sometimes|exists:fincas,id',
-            'tipo' => 'sometimes|string',
-            'titulo' => 'sometimes|string|max:255',
-            'descripcion' => 'sometimes|string',
-            'fecha_inicio' => 'sometimes|date',
-            'fecha_fin' => 'sometimes|date',
-            'precio' => 'sometimes|numeric|min:0',
-            'plazas_max' => 'sometimes|integer|min:1',
-            'estado' => 'sometimes|string',
+            return [$evento, $reservas];
+        });
+        $reservas->each->avisar('cancelada');
+
+        return response()->json(['evento' => $evento, 'reservas_canceladas' => $reservas->count()]);
+    }
+
+    /** Lista para el día de la jornada: quién viene, con qué documentación, qué debe y en qué puesto. */
+    public function asistentes(Request $request, string $id)
+    {
+        $evento = Evento::de($request->user())->with('finca')->findOrFail($id);
+        $reservas = $evento->reservas()->with('usuario')->whereIn('estado', ['confirmada', 'completada'])->orderBy('id')->get();
+
+        return response()->json([
+            'evento' => $evento,
+            'reservas' => $reservas->map(fn (Reserva $r) => [
+                'id' => $r->id,
+                'cliente' => $r->nombreCliente(),
+                'telefono' => $r->usuario?->telefono ?? $r->telefono_cliente,
+                'personas' => $r->numero_personas,
+                'precio_total' => $r->precio_total,
+                'pagado' => $r->pagado,
+                'asistentes' => $r->asistentes ?? [],
+                'puestos' => $r->puestos ?? [],
+            ]),
+        ]);
+    }
+
+    /** Reparte los puestos al azar entre las personas con reserva confirmada. Repetirlo borra el sorteo anterior. */
+    public function sortear(Request $request, string $id)
+    {
+        $datos = $request->validate([
+            'puestos' => 'required|array|min:1|max:500',
+            'puestos.*' => 'required|string|max:60|distinct',
         ]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
+        DB::transaction(function () use ($request, $id, $datos) {
+            $evento = Evento::de($request->user())->lockForUpdate()->findOrFail($id);
+            $reservas = $evento->reservas()->where('estado', 'confirmada')->get();
+            $personas = $reservas->sum('numero_personas');
 
-        $evento->update($request->all());
-        return response()->json($evento, 200);
+            if ($personas === 0) {
+                throw ValidationException::withMessages(['puestos' => 'Todavía no hay reservas confirmadas.']);
+            }
+            if (count($datos['puestos']) < $personas) {
+                throw ValidationException::withMessages(['puestos' => "Hacen falta al menos {$personas} puestos, uno por persona."]);
+            }
+
+            $bolsa = collect($datos['puestos'])->shuffle();
+            foreach ($reservas as $reserva) {
+                $reserva->update(['puestos' => $bolsa->splice(0, $reserva->numero_personas)->values()->all()]);
+            }
+        });
+
+        return $this->asistentes($request, $id);
     }
 
-    
-
-    public function destroy($id)
+    public function destroy(Request $request, string $id)
     {
-        $evento = Evento::find($id);
+        DB::transaction(function () use ($request, $id) {
+            $evento = Evento::de($request->user())->lockForUpdate()->findOrFail($id);
 
-        if (!$evento) {
-            return response()->json(['message' => 'Evento no encontrado'], 404);
+            // Borrarla se llevaría por delante el historial de los clientes.
+            if ($evento->reservas()->exists()) {
+                throw ValidationException::withMessages(['id' => 'Esta jornada tiene reservas: cancélala en lugar de eliminarla.']);
+            }
+            $evento->delete();
+        });
+
+        return response()->json(['message' => 'Jornada eliminada']);
+    }
+
+    /** Se bloquea la finca, igual que al reservar, para que no nazcan dos jornadas iguales a la vez. */
+    private function fincaPropia(Request $request, int $id): Finca
+    {
+        $finca = Finca::lockForUpdate()->findOrFail($id);
+        abort_unless($request->user()->isAdmin() || $finca->id_propietario === $request->user()->id, 403, 'Esa finca no es tuya.');
+
+        return $finca;
+    }
+
+    private function sinRepetir(int $finca, mixed $fecha, string $tipo, ?int $salvo = null): void
+    {
+        $repetida = Evento::where('id_finca', $finca)->whereDate('fecha_inicio', $fecha)->where('tipo', $tipo)
+            ->when($salvo, fn ($q) => $q->whereKeyNot($salvo))
+            ->exists();
+
+        if ($repetida) {
+            throw ValidationException::withMessages(['fecha_inicio' => self::REPETIDA]);
         }
-
-        $evento->delete();
-        return response()->json(['message' => 'Evento eliminado exitosamente'], 200);
     }
 }

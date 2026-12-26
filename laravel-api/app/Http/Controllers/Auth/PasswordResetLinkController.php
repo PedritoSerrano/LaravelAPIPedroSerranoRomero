@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Validation\ValidationException;
 
 class PasswordResetLinkController extends Controller
 {
@@ -18,19 +17,9 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        
-        
-        
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        // La respuesta es siempre la misma, también si se repite: así no se averigua quién tiene cuenta.
+        Password::sendResetLink($request->only('email'));
 
-        if ($status != Password::RESET_LINK_SENT) {
-            throw ValidationException::withMessages([
-                'email' => [__($status)],
-            ]);
-        }
-
-        return response()->json(['status' => __($status)]);
+        return response()->json(['status' => 'Si hay una cuenta con ese email, le hemos enviado un enlace para cambiar la contraseña.']);
     }
 }

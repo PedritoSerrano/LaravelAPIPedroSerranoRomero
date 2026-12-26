@@ -35,16 +35,19 @@ class NewPasswordController extends Controller
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                // Quien tuviera la contraseña antigua se queda fuera.
+                $user->tokens()->delete();
+
                 event(new PasswordReset($user));
             }
         );
 
         if ($status != Password::PASSWORD_RESET) {
             throw ValidationException::withMessages([
-                'email' => [__($status)],
+                'email' => ['El enlace no es válido o ha caducado. Pide otro.'],
             ]);
         }
 
-        return response()->json(['status' => __($status)]);
+        return response()->json(['status' => 'Contraseña cambiada. Ya puedes entrar.']);
     }
 }

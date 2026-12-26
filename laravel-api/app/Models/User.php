@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 use App\Models\Finca;
 use App\Models\Reserva;
@@ -27,6 +28,7 @@ class User extends Authenticatable
         'estado',
         'telefono',
         'ubicacion',
+        'nombre_comercial',
     ];
 
     
@@ -43,6 +45,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'condiciones_aceptadas_en' => 'datetime',
         ];
     }
 
@@ -96,6 +99,48 @@ class User extends Authenticatable
     }
 
     
+
+    public function estaBloqueado(): bool
+    {
+        return in_array($this->estado, ['suspendido', 'inactivo'], true);
+    }
+
+    /** Puede usar el panel: administra la plataforma o gestiona fincas propias. */
+    public function esOrganizador(): bool
+    {
+        return $this->isAdmin() || $this->isPropietario() || $this->fincas()->exists();
+    }
+
+    /** El nombre que ven los cazadores en las páginas públicas. */
+    public function nombrePublico(): string
+    {
+        return $this->nombre_comercial ?: $this->name;
+    }
+
+    /**
+     * Borra la cuenta sin dejar a nadie colgado: sus reservas futuras se cancelan con aviso a la finca
+     * y las pasadas se quedan en las cuentas del organizador, ya sin sus datos.
+     */
+    public function darDeBaja(): void
+    {
+        DB::transaction(function () {
+            $this->reservas()->porDelante()->get()->each(function (Reserva $reserva) {
+                $reserva->cancelar('cliente');
+                $reserva->nombre_cliente = trim("{$this->name} {$this->apellidos}"); // Solo para el correo.
+                $reserva->avisar('cancelada_por_cliente');
+            });
+            $this->reservas()->update([
+                'id_usuario' => null, 'nombre_cliente' => 'Cuenta eliminada', 'asistentes' => null, 'notas' => null,
+            ]);
+            $this->tokens()->delete();
+            $this->delete();
+        });
+    }
+
+    public function tieneFincasConReservas(): bool
+    {
+        return $this->fincas->contains(fn (Finca $finca) => $finca->tieneReservasPorDelante());
+    }
 
     public function canCreateFincas(): bool
     {

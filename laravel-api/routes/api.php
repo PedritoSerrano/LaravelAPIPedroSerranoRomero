@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\ComprovanteController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\FincaController;
@@ -11,40 +14,57 @@ use App\Http\Controllers\ValoracionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/register', [RegisteredUserController::class, 'store']);
-Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+// Públicas: acceso a la cuenta y catálogo de fincas.
+Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:10,1');
+Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:20,1');
+Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:10,1');
+
+Route::apiResource('fincas', FincaController::class)->only(['index', 'show']);
+Route::get('/jornadas', [CatalogoController::class, 'jornadas']);
+Route::get('/organizadores/{id}', [CatalogoController::class, 'organizador']);
+Route::get('/fincas/{id}/jornadas', [FincaController::class, 'jornadasFinca']);
+Route::get('/fincas/{id}/resenas', [FincaController::class, 'resenasFinca']);
+
+// Cerrar sesión se permite siempre, también con la cuenta suspendida.
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth:sanctum');
 
-Route::apiResource('usuarios', UsuarioController::class);
-Route::apiResource('fincas', FincaController::class);
-Route::get('/fincas/{id}/resenas', [FincaController::class, 'resenasFinca']);
-Route::apiResource('eventos', EventoController::class);
-Route::apiResource('reservas', ReservaController::class);
-Route::apiResource('valoraciones', ValoracionController::class);
-Route::apiResource('comprovantes', ComprovanteController::class);
+// Usuario con sesión y cuenta activa: solo sus propios datos.
+Route::middleware(['auth:sanctum', 'activo'])->group(function () {
+    Route::get('/user', function (Request $request) {
+        return $request->user()->loadCount(['reservas', 'valoraciones', 'fincas']);
+    });
+    Route::patch('/mi-perfil', [UsuarioController::class, 'updateMiPerfil']);
+    Route::delete('/mi-perfil', [UsuarioController::class, 'borrarMiCuenta'])->middleware('throttle:10,1');
 
-Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
-    $user = $request->user()->loadCount(['reservas', 'valoraciones', 'fincas']);
-    return $user;
-});
-
-Route::middleware('auth:sanctum')->group(function () {
-    Route::apiResource('Comprovante', ComprovanteController::class);
-    Route::apiResource('Evento', EventoController::class);
-    Route::apiResource('Finca', FincaController::class);
-    Route::apiResource('Reserva', ReservaController::class);
-    Route::apiResource('Usuario', UsuarioController::class);
-    Route::apiResource('Valoracion', ValoracionController:: class);
-
-    
     Route::get('/mis-fincas', [FincaController::class, 'misFincas']);
     Route::post('/mis-fincas', [FincaController::class, 'storeMiFinca']);
     Route::patch('/mis-fincas/{id}/estado', [FincaController::class, 'cambiarEstadoFinca']);
     Route::patch('/mis-fincas/{id}', [FincaController::class, 'updateMiFinca']);
     Route::delete('/mis-fincas/{id}', [FincaController::class, 'eliminarMiFinca']);
+
     Route::get('/mis-reservas', [ReservaController::class, 'misReservas']);
-    Route::post('/mis-reservas', [ReservaController::class, 'crearMiReserva']);
+    Route::post('/mis-reservas', [ReservaController::class, 'crearMiReserva'])->middleware('throttle:20,1');
+    Route::post('/mis-reservas/{id}/cancelar', [ReservaController::class, 'cancelarMiReserva']);
+    Route::patch('/mis-reservas/{id}/asistentes', [ReservaController::class, 'guardarMisAsistentes']);
+
     Route::get('/mis-valoraciones', [ValoracionController::class, 'misValoraciones']);
     Route::post('/mis-valoraciones', [ValoracionController::class, 'crearMiValoracion']);
-    Route::patch('/mi-perfil', [UsuarioController::class, 'updateMiPerfil']);
+});
+
+// Jornadas y reservas: el administrador ve todas y cada organizador, solo las de sus fincas.
+Route::middleware(['auth:sanctum', 'activo', 'organizador'])->group(function () {
+    Route::apiResource('eventos', EventoController::class);
+    Route::post('/eventos/{id}/cancelar', [EventoController::class, 'cancelar']);
+    Route::post('/eventos/{id}/sorteo', [EventoController::class, 'sortear']);
+    Route::get('/eventos/{id}/asistentes', [EventoController::class, 'asistentes']);
+    Route::apiResource('reservas', ReservaController::class);
+});
+
+// Panel de administración: gestión completa, solo para administradores.
+Route::middleware(['auth:sanctum', 'activo', 'admin'])->group(function () {
+    Route::apiResource('usuarios', UsuarioController::class);
+    Route::apiResource('fincas', FincaController::class)->except(['index', 'show']);
+    Route::apiResource('valoraciones', ValoracionController::class);
+    Route::apiResource('comprovantes', ComprovanteController::class);
 });
