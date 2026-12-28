@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\Evento;
 use App\Models\Reserva;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -31,12 +32,19 @@ class AvisoReserva extends Notification
             'confirmada' => ["Reserva confirmada en {$finca->nombre}", 'La finca ha confirmado tu reserva.'],
             'cancelada' => ["Reserva cancelada en {$finca->nombre}", 'La finca ha cancelado tu reserva. Si habías pagado algo, contacta con ella.'],
             'cancelada_por_cliente' => ["{$cliente} ha cancelado su reserva", 'Sus plazas vuelven a estar libres.'],
+            'condiciones' => ["Cambian las condiciones de tu jornada en {$finca->nombre}", 'La finca ha cambiado los datos de la jornada. Revísalos y, si no te convencen, habla con ella.'],
             'recordatorio' => ["Mañana tienes jornada en {$finca->nombre}", 'Recuerda llevar tu documentación, la licencia y el seguro en vigor.'],
         };
 
         $mensaje = (new MailMessage)->subject($asunto)->greeting($asunto)->line($texto)
             ->line("**{$finca->nombre}**, {$finca->ubicacion}")
             ->line(ucfirst($dia).". {$personas}, ".self::euros($reserva->precio_total).'.');
+
+        if (in_array($this->motivo, ['solicitada', 'confirmada', 'condiciones'], true)) {
+            foreach (self::condiciones($reserva->evento) as $nombre => $valor) {
+                $mensaje->line("{$nombre}: {$valor}");
+            }
+        }
 
         if ($this->motivo === 'confirmada' && $reserva->pendienteDeSenal() > 0) {
             $mensaje->line('Señal para guardar la plaza: **'.self::euros($reserva->pendienteDeSenal()).'**.');
@@ -51,6 +59,18 @@ class AvisoReserva extends Notification
         }
 
         return $mensaje->salutation('Fuerza Natural');
+    }
+
+    /** @return array<string, string> */
+    private static function condiciones(Evento $evento): array
+    {
+        return array_filter([
+            'Especies' => implode(', ', $evento->especies ?? []),
+            'Cupo' => $evento->cupo,
+            'Terreno' => ['abierto' => 'Finca abierta', 'cercado' => 'Finca cercada'][$evento->terreno] ?? null,
+            'Garantía' => $evento->garantia,
+            'Incluye' => $evento->incluye,
+        ]);
     }
 
     private static function euros(float|string $importe): string

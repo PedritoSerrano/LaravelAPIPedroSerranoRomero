@@ -14,7 +14,7 @@ API REST para gestionar fincas cinegéticas y vender plazas en sus jornadas de c
 - **Permisos por rol.** Cada organizador solo alcanza sus fincas, jornadas y reservas. Nadie puede registrarse como administrador ni tocar datos ajenos, y suspender una cuenta corta su acceso al momento.
 - **Condiciones fijas.** La señal y el plazo de cancelación se guardan con la reserva: si la finca los cambia, no afectan a las anteriores.
 - **Datos personales.** El DNI, la licencia y el seguro de los asistentes se guardan cifrados, no salen en los listados y se borran un año después de la jornada.
-- **Avisos por correo** al pedir, aceptar o cancelar una reserva, y un recordatorio antes de la jornada.
+- **Avisos por correo** al pedir, aceptar o cancelar una reserva, al cambiar las condiciones de una jornada, y un recordatorio antes de la jornada.
 - **Fotos comprobadas.** Se valida el contenido real de cada imagen, no solo su extensión.
 
 ## Instalación
@@ -70,7 +70,7 @@ Las rutas con sesión esperan la cabecera `Authorization: Bearer <token>`.
 | POST | `/register`, `/login` | Público | Crea la cuenta o inicia sesión y devuelve el token |
 | GET | `/fincas` | Público | Fincas activas. Admite `search`, `provincia`, `page` y `per_page` |
 | GET | `/fincas/{id}`, `/fincas/{id}/resenas` | Público | Detalle y reseñas |
-| GET | `/fincas/{id}/jornadas` | Público | Jornadas abiertas con sus plazas libres, sin datos de quien ha reservado |
+| GET | `/fincas/{id}/jornadas` | Público | Jornadas abiertas con sus plazas libres y su ficha (cupo, especies, terreno, garantía...), sin datos de quien ha reservado |
 | GET | `/jornadas`, `/organizadores/{id}` | Público | Jornadas abiertas de todas las fincas o de un organizador |
 | POST | `/forgot-password`, `/reset-password` | Público | Cambio de contraseña por correo |
 | GET, PATCH, DELETE | `/user`, `/mi-perfil` | Con sesión | Consulta, edita o borra la cuenta propia |

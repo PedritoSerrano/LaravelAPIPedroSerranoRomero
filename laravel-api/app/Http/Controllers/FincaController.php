@@ -184,7 +184,7 @@ class FincaController extends Controller
         $finca = Finca::where('estado', 'activa')->findOrFail($id);
 
         return response()->json(
-            Evento::publicas()->where('id_finca', $finca->id)->get()->map(fn (Evento $e) => $e->resumen())
+            Evento::publicas()->with('finca')->where('id_finca', $finca->id)->get()->map(fn (Evento $e) => $e->resumen())
         );
     }
 

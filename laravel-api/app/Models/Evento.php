@@ -11,6 +11,9 @@ class Evento extends Model
 {
     public const NOMBRES = ['monteria' => 'Montería', 'rececho' => 'Rececho', 'visita' => 'Visita'];
 
+    /** Lo que el cazador acepta al reservar. Si cambia, hay que avisarle. */
+    public const CONDICIONES = ['especies', 'cupo', 'terreno', 'garantia', 'incluye'];
+
     protected $table = 'eventos';
 
     protected $fillable = [
@@ -24,6 +27,8 @@ class Evento extends Model
         'plazas_max',
         'estado',
         'a_peticion',
+        ...self::CONDICIONES,
+        'ultimo_resultado',
     ];
 
     protected $casts = [
@@ -32,11 +37,21 @@ class Evento extends Model
         'precio' => 'decimal:2',
         'plazas_max' => 'integer',
         'a_peticion' => 'boolean',
+        'especies' => 'array',
     ];
 
     public $timestamps = true;
 
-    
+    protected static function booted(): void
+    {
+        // En una visita no se caza: lo que quede de cuando era otra cosa no debe publicarse.
+        static::saving(function (Evento $evento) {
+            if ($evento->tipo === 'visita') {
+                $evento->fill(array_fill_keys(['especies', 'cupo', 'terreno', 'garantia', 'ultimo_resultado'], null));
+            }
+        });
+    }
+
     public function finca(): BelongsTo
     {
         return $this->belongsTo(Finca::class, 'id_finca');
@@ -78,6 +93,15 @@ class Evento extends Model
             'precio' => $this->precio,
             'plazas_max' => $this->plazas_max,
             'plazas_libres' => max(0, $this->plazas_max - (int) $this->ocupadas),
+            // Si no se han elegido, son todas las de la finca.
+            'especies' => $this->tipo === 'visita' ? [] : ($this->especies ?: array_values($this->finca->especies ?? [])),
+            'cupo' => $this->cupo,
+            'terreno' => $this->terreno,
+            'garantia' => $this->garantia,
+            'incluye' => $this->incluye,
+            'ultimo_resultado' => $this->ultimo_resultado,
+            // Sin texto propio, la descripción repite el título.
+            'detalles' => $this->descripcion === $this->titulo ? null : $this->descripcion,
         ] + ($conFinca ? ['finca' => $this->finca->only(['id', 'nombre', 'ubicacion', 'imagenes'])] : []);
     }
 

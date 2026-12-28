@@ -352,6 +352,62 @@ class OrganizadorTest extends TestCase
         $this->assertNull($antigua->fresh()->asistentes);
     }
 
+    // La ficha de la jornada
+
+    private const FICHA = [
+        'especies' => ['Ciervo', 'Jabalí'], 'cupo' => '2 venados, jabalí libre', 'terreno' => 'cercado',
+        'garantia' => 'Un venado tirado por puesto', 'incluye' => 'Desayuno y comida', 'ultimo_resultado' => '24 venados en 2025',
+    ];
+
+    public function test_la_ficha_se_publica_con_la_jornada(): void
+    {
+        $id = $this->comoDueno()->postJson('/api/eventos', self::FICHA + ['descripcion' => 'Nos vemos a las nueve.'] + $this->datosJornada($this->finca->id))
+            ->assertCreated()->json('id');
+
+        $publica = collect($this->getJson('/api/jornadas')->assertOk()->json('data'))->firstWhere('id', $id);
+        $this->assertSame(self::FICHA, array_intersect_key($publica, self::FICHA));
+        $this->assertSame('Nos vemos a las nueve.', $publica['detalles']);
+    }
+
+    public function test_sin_especies_elegidas_se_publican_las_de_la_finca(): void
+    {
+        $this->finca->update(['especies' => ['Gamo']]);
+        $this->jornadaEn($this->finca, ['tipo' => 'visita']);
+
+        $jornadas = collect($this->getJson("/api/fincas/{$this->finca->id}/jornadas")->assertOk()->json())->keyBy('tipo');
+
+        $this->assertSame(['Gamo'], $jornadas['monteria']['especies']);
+        $this->assertNull($jornadas['monteria']['detalles']);
+        $this->assertSame([], $jornadas['visita']['especies']);
+    }
+
+    public function test_la_ficha_se_puede_vaciar_y_no_se_borra_sola(): void
+    {
+        $this->jornada->update(self::FICHA + ['descripcion' => 'Texto propio']);
+        $ruta = "/api/eventos/{$this->jornada->id}";
+
+        $this->comoDueno()->putJson($ruta, ['precio' => 120])->assertOk()->assertJsonPath('cupo', self::FICHA['cupo']);
+        $this->putJson($ruta, ['cupo' => null, 'descripcion' => null, 'titulo' => null])->assertOk()
+            ->assertJsonPath('cupo', null)->assertJsonPath('descripcion', 'Montería')->assertJsonPath('terreno', 'cercado');
+        $this->putJson($ruta, ['tipo' => 'visita'])->assertOk()->assertJsonPath('terreno', null)->assertJsonPath('incluye', 'Desayuno y comida');
+        $this->putJson($ruta, ['terreno' => 'otro'])->assertUnprocessable();
+    }
+
+    public function test_cambiar_las_condiciones_avisa_a_quien_ya_ha_reservado(): void
+    {
+        $this->reserva(estado: 'confirmada');
+        $ruta = "/api/eventos/{$this->jornada->id}";
+
+        $this->comoDueno()->putJson($ruta, ['precio' => 120, 'ultimo_resultado' => '10 venados'])->assertOk();
+        Notification::assertNothingSent();
+
+        $this->putJson($ruta, ['cupo' => '1 venado'])->assertOk();
+        $this->assertAvisado($this->cliente, 'condiciones');
+
+        $this->putJson($ruta, ['cupo' => '1 venado'])->assertOk();
+        Notification::assertSentToTimes($this->cliente, AvisoReserva::class, 1);
+    }
+
     private function assertAvisado(User $usuario, string $motivo): void
     {
         Notification::assertSentTo($usuario, AvisoReserva::class, function (AvisoReserva $aviso) use ($usuario, $motivo) {

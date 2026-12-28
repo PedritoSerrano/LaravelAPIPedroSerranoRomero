@@ -22,6 +22,13 @@ class EventoController extends Controller
         'precio' => 'required|numeric|min:0|max:99999',
         'plazas_max' => 'required|integer|min:1|max:500',
         'estado' => 'sometimes|in:activo,cancelado',
+        'especies' => 'nullable|array|max:30',
+        'especies.*' => 'required|string|max:60|distinct',
+        'cupo' => 'nullable|string|max:200',
+        'terreno' => 'nullable|in:abierto,cercado',
+        'garantia' => 'nullable|string|max:200',
+        'incluye' => 'nullable|string|max:200',
+        'ultimo_resultado' => 'nullable|string|max:200',
     ];
 
     private const REPETIDA = 'Esa finca ya tiene una jornada de ese tipo ese día.';
@@ -63,12 +70,18 @@ class EventoController extends Controller
         $reglas = array_map(fn ($regla) => str_replace('required|', 'sometimes|required|', $regla), self::REGLAS);
         // La fecha de una jornada pasada se puede reenviar sin cambiarla.
         $reglas['fecha_inicio'] = 'sometimes|required|date';
-        $datos = array_filter($request->validate($reglas), fn ($valor) => $valor !== null);
+        $enviado = $request->validate($reglas);
+        // Los datos de la ficha se pueden dejar en blanco; en los demás, vacío es no cambiar nada.
+        $ficha = array_intersect_key($enviado, array_flip([...Evento::CONDICIONES, 'ultimo_resultado']));
+        $datos = $ficha + array_filter($enviado, fn ($valor) => $valor !== null);
 
-        $evento = DB::transaction(function () use ($request, $id, $datos) {
+        [$evento, $avisar] = DB::transaction(function () use ($request, $id, $datos, $enviado) {
             $evento = Evento::de($request->user())->lockForUpdate()->findOrFail($id);
             $dia = $evento->fecha_inicio->toDateString();
             $evento->fill($datos);
+            if (array_key_exists('descripcion', $enviado) && $enviado['descripcion'] === null) {
+                $evento->descripcion = $evento->titulo;
+            }
 
             $cambiaDia = $evento->fecha_inicio->toDateString() !== $dia;
             $cambiaLoReservado = $cambiaDia || $evento->isDirty(['id_finca', 'tipo']);
@@ -97,10 +110,12 @@ class EventoController extends Controller
 
             // Guardarla desde el panel es publicarla, aunque naciera de una petición.
             $evento->a_peticion = false;
+            $cambian = $evento->isDirty(Evento::CONDICIONES) && ! $evento->fecha_inicio->isBefore(today());
             $evento->save();
 
-            return $evento;
+            return [$evento, $cambian ? $evento->reservas()->whereIn('estado', ['pendiente', 'confirmada'])->get() : collect()];
         });
+        $avisar->each->avisar('condiciones');
 
         return response()->json($evento);
     }

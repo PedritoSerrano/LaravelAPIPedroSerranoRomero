@@ -247,13 +247,27 @@ class DatabaseSeeder extends Seeder
             'id_finca' => $e[0]->id,
             'tipo' => $e[1],
             'titulo' => $e[2],
-            'descripcion' => 'Jornada de ejemplo en ' . $e[0]->nombre . '.',
+            'descripcion' => $e[2],
             'fecha_inicio' => $hoy->copy()->addDays($e[3]),
             'fecha_fin' => $hoy->copy()->addDays($e[3]),
             'precio' => $e[4],
             'plazas_max' => $e[5],
             'estado' => 'activo',
         ]));
+
+        $mayor = ['terreno' => 'cercado', 'garantia' => 'Un venado tirado por puesto o se devuelve la mitad', 'incluye' => 'Desayuno, comida y traslado al puesto'];
+        $menor = ['terreno' => 'abierto', 'incluye' => 'Desayuno y comida'];
+        foreach ([
+            5 => ['especies' => ['Ciervo'], 'cupo' => '1 ciervo', 'terreno' => 'abierto', 'incluye' => 'Guía y una noche de alojamiento', 'ultimo_resultado' => '3 ciervos en 4 salidas la temporada pasada'],
+            6 => ['especies' => ['Ciervo', 'Jabalí'], 'cupo' => '2 venados, jabalí libre', 'ultimo_resultado' => '14 venados y 19 jabalíes con 10 puestos', 'descripcion' => "Junta a las 8:30 en el cortijo. Sorteo a las 9:15.\nCuatro rehalas."] + $mayor,
+            7 => ['especies' => ['Corzo'], 'cupo' => '1 corzo', 'terreno' => 'abierto', 'incluye' => 'Guía'],
+            8 => ['especies' => ['Ciervo', 'Gamo', 'Jabalí'], 'cupo' => '1 venado y 2 gamos, jabalí libre', 'ultimo_resultado' => '9 venados, 16 gamos y 11 jabalíes con 12 puestos', 'descripcion' => "Junta a las 8:00 en el cortijo.\nSe puede dormir la noche anterior."] + $mayor,
+            9 => ['cupo' => '10 perdices por persona'] + $menor,
+            12 => ['cupo' => '8 perdices por persona, conejo libre'] + $menor,
+            13 => ['especies' => ['Muflón'], 'cupo' => '1 muflón', 'terreno' => 'cercado', 'incluye' => 'Guía y una noche de alojamiento'],
+        ] as $n => $ficha) {
+            $eventos[$n]->update($ficha);
+        }
 
         $reservas = [
             // evento, usuario, personas, estado, nota, valoración y comentario

@@ -56,7 +56,7 @@ class MapaYJornadasTest extends TestCase
         $jornada = $jornadas->firstWhere('id', $evento->id);
 
         $this->assertSame($evento->plazasLibres(), $jornada['plazas_libres']);
-        $this->assertSame(['id', 'tipo', 'fecha', 'precio', 'plazas_max', 'plazas_libres'], array_keys($jornada));
+        $this->assertSame(['id', 'tipo', 'fecha', 'precio', 'plazas_max', 'plazas_libres', 'especies', 'cupo', 'terreno', 'garantia', 'incluye', 'ultimo_resultado', 'detalles'], array_keys($jornada));
         $this->assertTrue($jornadas->every(fn ($j) => $j['fecha'] >= today()->toDateString()));
     }
 
