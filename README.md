@@ -79,6 +79,7 @@ Las rutas con sesión esperan la cabecera `Authorization: Bearer <token>`.
 | GET, POST | `/mis-valoraciones` | Con sesión | Reseñas propias |
 | GET, POST, PATCH, DELETE | `/mis-fincas` | Con sesión | Gestiona las fincas propias y sus fotos |
 | CRUD | `/eventos`, `/reservas` | Organizador | Jornadas y reservas de sus fincas. Borrar reservas, solo el administrador |
+| POST | `/eventos/importar` | Organizador | Publica la temporada entera y da de alta las fincas nuevas. Con `comprobar`, solo dice qué pasaría con cada fila |
 | POST, GET | `/eventos/{id}/cancelar`, `/asistentes`, `/sorteo` | Organizador | Suspende y avisa, da la lista del día o reparte puestos |
 | CRUD | `/usuarios`, `/fincas`, `/valoraciones`, `/comprovantes` | Administrador | Gestión completa |
 

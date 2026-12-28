@@ -8,6 +8,7 @@ use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\ComprovanteController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\FincaController;
+use App\Http\Controllers\ImportarJornadasController;
 use App\Http\Controllers\ReservaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ValoracionController;
@@ -55,6 +56,7 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
 // Jornadas y reservas: el administrador ve todas y cada organizador, solo las de sus fincas.
 Route::middleware(['auth:sanctum', 'activo', 'organizador'])->group(function () {
     Route::apiResource('eventos', EventoController::class);
+    Route::post('/eventos/importar', ImportarJornadasController::class);
     Route::post('/eventos/{id}/cancelar', [EventoController::class, 'cancelar']);
     Route::post('/eventos/{id}/sorteo', [EventoController::class, 'sortear']);
     Route::get('/eventos/{id}/asistentes', [EventoController::class, 'asistentes']);

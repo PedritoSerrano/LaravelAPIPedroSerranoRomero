@@ -12,6 +12,16 @@ use Illuminate\Validation\ValidationException;
 /** Jornadas del panel. Todo pasa por el ámbito "de": cada organizador solo alcanza las de sus fincas. */
 class EventoController extends Controller
 {
+    public const REGLAS_FICHA = [
+        'especies' => 'nullable|array|max:30',
+        'especies.*' => 'required|string|max:60|distinct',
+        'cupo' => 'nullable|string|max:200',
+        'terreno' => 'nullable|in:abierto,cercado',
+        'garantia' => 'nullable|string|max:200',
+        'incluye' => 'nullable|string|max:200',
+        'ultimo_resultado' => 'nullable|string|max:200',
+    ];
+
     private const REGLAS = [
         'id_finca' => 'required|integer|exists:fincas,id',
         'tipo' => 'required|in:monteria,rececho,visita',
@@ -22,14 +32,7 @@ class EventoController extends Controller
         'precio' => 'required|numeric|min:0|max:99999',
         'plazas_max' => 'required|integer|min:1|max:500',
         'estado' => 'sometimes|in:activo,cancelado',
-        'especies' => 'nullable|array|max:30',
-        'especies.*' => 'required|string|max:60|distinct',
-        'cupo' => 'nullable|string|max:200',
-        'terreno' => 'nullable|in:abierto,cercado',
-        'garantia' => 'nullable|string|max:200',
-        'incluye' => 'nullable|string|max:200',
-        'ultimo_resultado' => 'nullable|string|max:200',
-    ];
+    ] + self::REGLAS_FICHA;
 
     private const REPETIDA = 'Esa finca ya tiene una jornada de ese tipo ese día.';
 
