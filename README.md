@@ -2,8 +2,8 @@
 
 API REST para gestionar fincas cinegéticas y vender plazas en sus jornadas de caza. La usan dos clientes:
 
-- [Web](https://github.com/PedritoSerrano/fuerza-natural-web) (Angular)
-- [App móvil](https://github.com/PedritoSerrano/FuerzaNaturalMobile) para clientes y organizadores (Flutter)
+- [Web](https://github.com/PedritoSerrano/dia-de-monte-web) (Angular)
+- [App móvil](https://github.com/PedritoSerrano/dia-de-monte-app) para clientes y organizadores (Flutter)
 
 **Tecnologías:** PHP 8.2, Laravel 12, Sanctum, MySQL o MariaDB, PHPUnit.
 
@@ -22,8 +22,8 @@ API REST para gestionar fincas cinegéticas y vender plazas en sus jornadas de c
 Necesitas PHP 8.2 o superior, Composer y MySQL o MariaDB.
 
 ```bash
-git clone https://github.com/PedritoSerrano/LaravelAPIPedroSerranoRomero.git
-cd LaravelAPIPedroSerranoRomero/laravel-api
+git clone https://github.com/PedritoSerrano/dia-de-monte-api.git
+cd dia-de-monte-api/laravel-api
 composer install
 cp .env.example .env
 php artisan key:generate
@@ -103,7 +103,7 @@ Usan SQLite en memoria, así que no necesitan base de datos ni archivo `.env`. E
 
 ## Demo en Render
 
-`render.yaml` describe dos servicios gratuitos con Docker: esta API, con SQLite, y la [web](https://github.com/PedritoSerrano/fuerza-natural-web). En Render: **New > Blueprint**, elige este repositorio y confirma. Si alguna dirección cambia, corrige `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL` y `API_URL`.
+`render.yaml` describe dos servicios gratuitos con Docker: esta API, con SQLite, y la [web](https://github.com/PedritoSerrano/dia-de-monte-web). En Render: **New > Blueprint**, elige este repositorio y confirma. Si alguna dirección cambia, corrige `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL` y `API_URL`.
 
 El plan gratuito se duerme tras 15 minutos sin visitas, por lo que la primera petición puede tardar cerca de un minuto. Cada arranque borra los cambios y vuelve a cargar los datos de ejemplo.
 

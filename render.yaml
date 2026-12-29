@@ -44,7 +44,7 @@ services:
   - type: web
     name: dia-de-monte-web
     runtime: docker
-    repo: https://github.com/PedritoSerrano/fuerza-natural-web
+    repo: https://github.com/PedritoSerrano/dia-de-monte-web
     branch: main
     plan: free
     region: frankfurt
