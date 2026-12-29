@@ -1,4 +1,5 @@
-# Demo pública de la API en el plan gratuito de Render.
+# Demo pública de la API y de la web en el plan gratuito de Render.
+# Si Render cambia algún nombre por estar cogido, hay que corregir las direcciones de abajo.
 # El disco es temporal: cada arranque deja los datos de ejemplo como nuevos.
 services:
   - type: web
@@ -20,9 +21,9 @@ services:
       - key: APP_KEY
         generateValue: true
       - key: CORS_ALLOWED_ORIGINS
-        value: https://pedritoserrano.github.io
+        value: https://fuerza-natural-web.onrender.com
       - key: FRONTEND_URL
-        value: https://pedritoserrano.github.io/fuerza-natural-web
+        value: https://fuerza-natural-web.onrender.com
       - key: TRUSTED_PROXIES
         value: "*"
       - key: DB_CONNECTION
@@ -39,3 +40,20 @@ services:
         value: log
       - key: LOG_CHANNEL
         value: stderr
+
+  - type: web
+    name: fuerza-natural-web
+    runtime: docker
+    repo: https://github.com/PedritoSerrano/fuerza-natural-web
+    branch: main
+    plan: free
+    region: frankfurt
+    rootDir: fuerza-natural-web
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: API_URL
+        value: https://fuerza-natural-api.onrender.com/api
+      - key: DEMO
+        value: "true"

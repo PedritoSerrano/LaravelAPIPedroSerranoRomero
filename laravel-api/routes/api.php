@@ -12,6 +12,7 @@ use App\Http\Controllers\ImportarJornadasController;
 use App\Http\Controllers\ReservaController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ValoracionController;
+use App\Http\Middleware\RespuestaPublica;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -21,11 +22,13 @@ Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middlew
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:5,1');
 Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:10,1');
 
-Route::apiResource('fincas', FincaController::class)->only(['index', 'show']);
-Route::get('/jornadas', [CatalogoController::class, 'jornadas']);
-Route::get('/organizadores/{id}', [CatalogoController::class, 'organizador']);
-Route::get('/fincas/{id}/jornadas', [FincaController::class, 'jornadasFinca']);
-Route::get('/fincas/{id}/resenas', [FincaController::class, 'resenasFinca']);
+Route::middleware(RespuestaPublica::class)->group(function () {
+    Route::apiResource('fincas', FincaController::class)->only(['index', 'show']);
+    Route::get('/jornadas', [CatalogoController::class, 'jornadas']);
+    Route::get('/organizadores/{id}', [CatalogoController::class, 'organizador']);
+    Route::get('/fincas/{id}/jornadas', [FincaController::class, 'jornadasFinca']);
+    Route::get('/fincas/{id}/resenas', [FincaController::class, 'resenasFinca']);
+});
 
 // Cerrar sesión se permite siempre, también con la cuenta suspendida.
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth:sanctum');

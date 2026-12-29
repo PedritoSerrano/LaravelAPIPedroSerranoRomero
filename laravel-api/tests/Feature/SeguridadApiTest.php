@@ -298,4 +298,12 @@ class SeguridadApiTest extends TestCase
 
         return new UploadedFile($ruta, $nombre, 'image/jpeg', null, true);
     }
+
+    public function test_el_catalogo_solo_es_publico_sin_sesion(): void
+    {
+        $this->assertStringContainsString('public', $this->getJson('/api/fincas')->headers->get('Cache-Control'));
+
+        $token = User::factory()->create(['role' => 'admin'])->createToken('prueba')->plainTextToken;
+        $this->assertStringContainsString('private', $this->withToken($token)->getJson('/api/fincas')->headers->get('Cache-Control'));
+    }
 }

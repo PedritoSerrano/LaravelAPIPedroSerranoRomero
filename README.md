@@ -103,7 +103,7 @@ Usan SQLite en memoria, así que no necesitan base de datos ni archivo `.env`. E
 
 ## Demo en Render
 
-`render.yaml` describe un servicio gratuito con Docker y SQLite. En Render: **New > Blueprint**, elige este repositorio y confirma. Si vas a usar otra dirección para la web o la app, cambia `CORS_ALLOWED_ORIGINS`.
+`render.yaml` describe dos servicios gratuitos con Docker: esta API, con SQLite, y la [web](https://github.com/PedritoSerrano/fuerza-natural-web). En Render: **New > Blueprint**, elige este repositorio y confirma. Si alguna dirección cambia, corrige `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL` y `API_URL`.
 
 El plan gratuito se duerme tras 15 minutos sin visitas, por lo que la primera petición puede tardar cerca de un minuto. Cada arranque borra los cambios y vuelve a cargar los datos de ejemplo.
 
