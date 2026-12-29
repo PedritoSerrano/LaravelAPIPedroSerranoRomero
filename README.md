@@ -29,7 +29,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Crea una base de datos llamada `fuerza_natural`, ajusta los datos `DB_*` de `.env` si hace falta y termina con:
+Crea una base de datos llamada `dia_de_monte`, ajusta los datos `DB_*` de `.env` si hace falta y termina con:
 
 ```bash
 php artisan migrate --seed

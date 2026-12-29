@@ -306,4 +306,44 @@ class SeguridadApiTest extends TestCase
         $token = User::factory()->create(['role' => 'admin'])->createToken('prueba')->plainTextToken;
         $this->assertStringContainsString('private', $this->withToken($token)->getJson('/api/fincas')->headers->get('Cache-Control'));
     }
+
+    public function test_el_registro_rechaza_a_quien_rellena_la_casilla_oculta(): void
+    {
+        $this->registrar(['no_rellenar' => 'https://spam.example'])->assertUnprocessable();
+        $this->assertDatabaseCount('users', 0);
+
+        $this->registrar(['no_rellenar' => ''])->assertCreated();
+    }
+
+    public function test_fallar_la_contrasena_no_impide_recuperarla(): void
+    {
+        foreach (range(1, 6) as $intento) {
+            $this->postJson('/api/login', ['email' => 'nadie@example.com', 'password' => 'mal'])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/forgot-password', ['email' => 'nadie@example.com'])->assertOk();
+    }
+
+    public function test_el_acceso_solo_existe_donde_hay_limite_de_intentos(): void
+    {
+        foreach (['login', 'register', 'forgot-password', 'reset-password'] as $ruta) {
+            $this->postJson("/$ruta")->assertNotFound();
+        }
+
+        foreach (range(1, 5) as $vez) {
+            $this->postJson('/api/forgot-password', ['email' => 'nadie@example.com'])->assertOk();
+        }
+        $this->postJson('/api/forgot-password', ['email' => 'nadie@example.com'])->assertTooManyRequests();
+    }
+
+    public function test_un_navegador_sin_sesion_recibe_un_401_y_no_un_error(): void
+    {
+        $this->get('/api/user')->assertUnauthorized();
+    }
+
+    public function test_con_https_se_pide_no_volver_a_conectar_sin_cifrar(): void
+    {
+        $this->getJson('https://localhost/api/fincas')->assertHeader('Strict-Transport-Security');
+        $this->getJson('http://localhost/api/fincas')->assertHeaderMissing('Strict-Transport-Security')->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
 }

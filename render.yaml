@@ -48,7 +48,7 @@ services:
     branch: main
     plan: free
     region: frankfurt
-    rootDir: fuerza-natural-web
+    rootDir: dia-de-monte-web
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /robots.txt

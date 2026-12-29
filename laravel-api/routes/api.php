@@ -17,10 +17,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Públicas: acceso a la cuenta y catálogo de fincas.
-Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:10,1');
-Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:20,1');
-Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:5,1');
-Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:10,1');
+// Cada límite lleva su nombre: sin él, Laravel los cuenta juntos y fallar la contraseña impediría recuperarla.
+Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:10,1,registro');
+Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:20,1,entrar')->name('login');
+Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:5,1,recuperar');
+Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:10,1,nueva-clave');
 
 Route::middleware(RespuestaPublica::class)->group(function () {
     Route::apiResource('fincas', FincaController::class)->only(['index', 'show']);
@@ -34,21 +35,21 @@ Route::middleware(RespuestaPublica::class)->group(function () {
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth:sanctum');
 
 // Usuario con sesión y cuenta activa: solo sus propios datos.
-Route::middleware(['auth:sanctum', 'activo'])->group(function () {
+Route::middleware(['auth:sanctum', 'activo', 'throttle:180,1,cuenta'])->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user()->loadCount(['reservas', 'valoraciones', 'fincas']);
     });
     Route::patch('/mi-perfil', [UsuarioController::class, 'updateMiPerfil']);
-    Route::delete('/mi-perfil', [UsuarioController::class, 'borrarMiCuenta'])->middleware('throttle:10,1');
+    Route::delete('/mi-perfil', [UsuarioController::class, 'borrarMiCuenta'])->middleware('throttle:10,1,baja');
 
     Route::get('/mis-fincas', [FincaController::class, 'misFincas']);
-    Route::post('/mis-fincas', [FincaController::class, 'storeMiFinca']);
+    Route::post('/mis-fincas', [FincaController::class, 'storeMiFinca'])->middleware('throttle:20,1,fotos');
     Route::patch('/mis-fincas/{id}/estado', [FincaController::class, 'cambiarEstadoFinca']);
-    Route::patch('/mis-fincas/{id}', [FincaController::class, 'updateMiFinca']);
+    Route::patch('/mis-fincas/{id}', [FincaController::class, 'updateMiFinca'])->middleware('throttle:20,1,fotos');
     Route::delete('/mis-fincas/{id}', [FincaController::class, 'eliminarMiFinca']);
 
     Route::get('/mis-reservas', [ReservaController::class, 'misReservas']);
-    Route::post('/mis-reservas', [ReservaController::class, 'crearMiReserva'])->middleware('throttle:20,1');
+    Route::post('/mis-reservas', [ReservaController::class, 'crearMiReserva'])->middleware('throttle:20,1,reservar');
     Route::post('/mis-reservas/{id}/cancelar', [ReservaController::class, 'cancelarMiReserva']);
     Route::patch('/mis-reservas/{id}/asistentes', [ReservaController::class, 'guardarMisAsistentes']);
 
@@ -57,7 +58,7 @@ Route::middleware(['auth:sanctum', 'activo'])->group(function () {
 });
 
 // Jornadas y reservas: el administrador ve todas y cada organizador, solo las de sus fincas.
-Route::middleware(['auth:sanctum', 'activo', 'organizador'])->group(function () {
+Route::middleware(['auth:sanctum', 'activo', 'organizador', 'throttle:180,1,cuenta'])->group(function () {
     Route::apiResource('eventos', EventoController::class);
     Route::post('/eventos/importar', ImportarJornadasController::class);
     Route::post('/eventos/{id}/cancelar', [EventoController::class, 'cancelar']);

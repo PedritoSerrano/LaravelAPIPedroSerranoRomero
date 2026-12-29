@@ -41,7 +41,7 @@ jobs:
       mariadb:
         image: mariadb:10.11
         env:
-          MARIADB_DATABASE: fuerza_natural
+          MARIADB_DATABASE: dia_de_monte
           MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 1
         ports: ['3306:3306']
         options: >-

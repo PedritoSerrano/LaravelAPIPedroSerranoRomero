@@ -26,6 +26,8 @@ class RegisteredUserController extends Controller
             'telefono' => ['nullable', 'string', 'max:20'],
             'nombre_comercial' => ['nullable', 'string', 'max:120'],
             'acepta_condiciones' => ['sometimes', 'accepted'],
+            // Casilla que una persona no ve: solo la rellenan los programas que envían formularios.
+            'no_rellenar' => ['prohibited'],
             // Nadie puede darse de alta como administrador: ver el comando usuario:hacer-admin.
             'role' => ['nullable', Rule::in(['cazador', 'propietario', 'visitante'])],
         ]);

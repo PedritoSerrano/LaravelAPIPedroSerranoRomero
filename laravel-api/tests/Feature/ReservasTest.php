@@ -164,6 +164,22 @@ class ReservasTest extends TestCase
         ])->assertUnprocessable();
     }
 
+    public function test_solo_opina_quien_ha_ido(): void
+    {
+        $cliente = User::factory()->create();
+        $evento = $this->evento();
+        $opinar = function (string $estado) use ($cliente, $evento) {
+            $reserva = Reserva::create(['id_evento' => $evento->id, 'id_usuario' => $cliente->id, 'fecha_reserva' => today(), 'estado' => $estado, 'metodo_pago' => 'directo', 'tipo_reserva' => $evento->tipo]);
+
+            return $this->actingAs($cliente)->postJson('/api/mis-valoraciones', ['id_reserva' => $reserva->id, 'puntuacion' => 1]);
+        };
+        $evento->forceFill(['fecha_inicio' => today()->subDay(), 'fecha_fin' => today()->subDay()])->save();
+
+        $opinar('pendiente')->assertUnprocessable();
+        $opinar('cancelada')->assertUnprocessable();
+        $opinar('completada')->assertCreated();
+    }
+
     private function reservar(int $personas, array $datos = []): TestResponse
     {
         return $this->actingAs(User::factory()->create(), 'sanctum')->postJson('/api/mis-reservas', $datos + [

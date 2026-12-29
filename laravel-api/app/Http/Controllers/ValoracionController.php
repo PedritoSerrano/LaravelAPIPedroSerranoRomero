@@ -125,6 +125,11 @@ class ValoracionController extends Controller
         }
 
         
+        // Una petición que la finca nunca aceptó, o que se canceló, no da derecho a opinar.
+        if (! in_array($reserva->estado, ['confirmada', 'completada'], true)) {
+            return response()->json(['message' => 'Solo puedes reseñar jornadas a las que has ido'], 422);
+        }
+
         if ($reserva->evento && $reserva->evento->fecha_fin >= Carbon::today()) {
             return response()->json(['message' => 'Solo puedes reseñar reservas ya finalizadas'], 422);
         }
