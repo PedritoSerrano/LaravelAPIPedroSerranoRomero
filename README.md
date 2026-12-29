@@ -1,4 +1,4 @@
-# Fuerza Natural: API
+# Día de Monte: API
 
 API REST para gestionar fincas cinegéticas y vender plazas en sus jornadas de caza. La usan dos clientes:
 

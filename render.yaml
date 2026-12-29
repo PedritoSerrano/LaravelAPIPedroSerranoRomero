@@ -3,7 +3,7 @@
 # El disco es temporal: cada arranque deja los datos de ejemplo como nuevos.
 services:
   - type: web
-    name: fuerza-natural-api
+    name: dia-de-monte-api
     runtime: docker
     plan: free
     region: frankfurt
@@ -13,7 +13,7 @@ services:
     healthCheckPath: /up
     envVars:
       - key: APP_NAME
-        value: Fuerza Natural
+        value: Día de Monte
       - key: APP_ENV
         value: production
       - key: APP_DEMO
@@ -21,9 +21,9 @@ services:
       - key: APP_KEY
         generateValue: true
       - key: CORS_ALLOWED_ORIGINS
-        value: https://fuerza-natural-web.onrender.com
+        value: https://dia-de-monte-web.onrender.com
       - key: FRONTEND_URL
-        value: https://fuerza-natural-web.onrender.com
+        value: https://dia-de-monte-web.onrender.com
       - key: TRUSTED_PROXIES
         value: "*"
       - key: DB_CONNECTION
@@ -42,7 +42,7 @@ services:
         value: stderr
 
   - type: web
-    name: fuerza-natural-web
+    name: dia-de-monte-web
     runtime: docker
     repo: https://github.com/PedritoSerrano/fuerza-natural-web
     branch: main
@@ -54,6 +54,6 @@ services:
     healthCheckPath: /robots.txt
     envVars:
       - key: API_URL
-        value: https://fuerza-natural-api.onrender.com/api
+        value: https://dia-de-monte-api.onrender.com/api
       - key: DEMO
         value: "true"

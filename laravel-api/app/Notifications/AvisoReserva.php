@@ -58,7 +58,7 @@ class AvisoReserva extends Notification
             $mensaje->action('Ver la reserva', config('app.frontend_url').($paraOrganizador ? '/reservas' : '/mis-reservas'));
         }
 
-        return $mensaje->salutation('Fuerza Natural');
+        return $mensaje->salutation('Día de Monte');
     }
 
     /** @return array<string, string> */

@@ -4,7 +4,7 @@ return [
 
     
 
-    'name' => env('APP_NAME', 'Fuerza Natural'),
+    'name' => env('APP_NAME', 'Día de Monte'),
 
     
 
