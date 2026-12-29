@@ -29,6 +29,7 @@ class User extends Authenticatable
         'telefono',
         'ubicacion',
         'nombre_comercial',
+        'whatsapp',
     ];
 
     
@@ -115,6 +116,20 @@ class User extends Authenticatable
     public function nombrePublico(): string
     {
         return $this->nombre_comercial ?: $this->name;
+    }
+
+    /** Lo único del organizador que se enseña sin cuenta. */
+    public function fichaPublica(): array
+    {
+        return ['id' => $this->id, 'nombre' => $this->nombrePublico(), 'whatsapp' => $this->whatsapp];
+    }
+
+    /** El número como lo pide wa.me: solo cifras y con el prefijo del país. Sin prefijo, se entiende España. */
+    public static function numeroWhatsapp(?string $escrito): ?string
+    {
+        $cifras = preg_replace('/^00|\D/', '', trim((string) $escrito));
+
+        return preg_match('/^[6-9]\d{8}$/', $cifras) ? "34{$cifras}" : ($cifras ?: null);
     }
 
     /**

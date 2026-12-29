@@ -113,6 +113,11 @@ class UsuarioController extends Controller
             'telefono'  => 'nullable|string|max:20',
             'ubicacion' => 'nullable|string|max:255',
             'nombre_comercial' => 'nullable|string|max:120',
+            'whatsapp' => ['nullable', 'string', 'max:30', function ($campo, $valor, $fallo) {
+                if (! preg_match('/^[\d\s+().-]+$/', $valor) || ! preg_match('/^[1-9]\d{9,14}$/', User::numeroWhatsapp($valor) ?? '')) {
+                    $fallo('Escribe un número de WhatsApp válido. Si no es de España, con su prefijo.');
+                }
+            }],
         ]);
 
         if ($validator->fails()) {
@@ -126,6 +131,7 @@ class UsuarioController extends Controller
         if ($request->has('ubicacion')) $data['ubicacion'] = $request->ubicacion;
 
         if ($request->has('nombre_comercial')) $data['nombre_comercial'] = $request->nombre_comercial;
+        if ($request->has('whatsapp')) $data['whatsapp'] = User::numeroWhatsapp($request->whatsapp);
 
         $user->update($data);
         $user->loadCount(['reservas', 'valoraciones', 'fincas']);

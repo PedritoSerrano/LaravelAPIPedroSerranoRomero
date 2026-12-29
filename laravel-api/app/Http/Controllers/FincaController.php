@@ -168,8 +168,8 @@ class FincaController extends Controller
     {
         try {
             $finca = $this->_withRatings(Finca::query())->with('propietario')->findOrFail($id);
-            $organizador = ['id' => $finca->propietario->id, 'nombre' => $finca->propietario->nombrePublico()];
-            // Del dueño solo sale el nombre: el resto de su cuenta no es público.
+            $organizador = $finca->propietario->fichaPublica();
+            // Del dueño solo sale su ficha pública: el resto de su cuenta no es público.
             return response()->json($finca->unsetRelation('propietario')->toArray() + ['organizador' => $organizador]);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Finca no encontrada'], 404);

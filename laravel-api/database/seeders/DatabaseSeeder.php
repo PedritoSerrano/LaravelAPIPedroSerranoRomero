@@ -43,6 +43,7 @@ class DatabaseSeeder extends Seeder
             'role'     => 'propietario',
             'telefono' => '622222222',
             'nombre_comercial' => 'Monterías Los Quejigos',
+            'whatsapp' => '34000000000', // No existe: la demo es pública y nadie debe recibir sus mensajes.
         ]);
 
         $visitante = User::create([

@@ -71,7 +71,7 @@ Las rutas con sesión esperan la cabecera `Authorization: Bearer <token>`.
 | GET | `/fincas` | Público | Fincas activas. Admite `search`, `provincia`, `page` y `per_page` |
 | GET | `/fincas/{id}`, `/fincas/{id}/resenas` | Público | Detalle y reseñas |
 | GET | `/fincas/{id}/jornadas` | Público | Jornadas abiertas con sus plazas libres y su ficha (cupo, especies, terreno, garantía...), sin datos de quien ha reservado |
-| GET | `/jornadas`, `/organizadores/{id}` | Público | Jornadas abiertas de todas las fincas o de un organizador |
+| GET | `/jornadas`, `/organizadores/{id}` | Público | Jornadas abiertas de todas las fincas o de un organizador, con su WhatsApp si lo ha puesto |
 | POST | `/forgot-password`, `/reset-password` | Público | Cambio de contraseña por correo |
 | GET, PATCH, DELETE | `/user`, `/mi-perfil` | Con sesión | Consulta, edita o borra la cuenta propia |
 | GET, POST | `/mis-reservas` | Con sesión | Lista las reservas propias o crea una |

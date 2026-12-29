@@ -38,8 +38,7 @@ class CatalogoController extends Controller
         $jornadas = Evento::publicas()->with('finca')->whereIn('id_finca', $fincas->modelKeys())->get();
 
         return response()->json([
-            'id' => $organizador->id,
-            'nombre' => $organizador->nombrePublico(),
+            ...$organizador->fichaPublica(),
             'fincas' => $fincas->map(fn (Finca $f) => $f->only(['id', 'nombre', 'ubicacion', 'imagenes', 'precio_base', 'especies'])),
             'jornadas' => $jornadas->map(fn (Evento $e) => $e->resumen(conFinca: true)),
         ]);

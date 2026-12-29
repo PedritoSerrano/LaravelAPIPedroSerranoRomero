@@ -266,6 +266,23 @@ class OrganizadorTest extends TestCase
         $this->getJson('/api/jornadas')->assertJsonCount(0, 'data');
     }
 
+    public function test_el_whatsapp_es_opcional_y_se_guarda_como_lo_pide_wa_me(): void
+    {
+        $this->comoDueno();
+        foreach (['600 11 12-13' => '34600111213', '+34 600111213' => '34600111213', '0034600111213' => '34600111213', '+351 912 345 678' => '351912345678'] as $escrito => $guardado) {
+            $this->patchJson('/api/mi-perfil', ['whatsapp' => $escrito])->assertOk()->assertJsonPath('whatsapp', $guardado);
+        }
+        foreach (['123', 'llámame', '600111213 o 600111214', '+0 600111213'] as $malo) {
+            $this->patchJson('/api/mi-perfil', ['whatsapp' => $malo])->assertUnprocessable()->assertJsonStructure(['errors' => ['whatsapp']]);
+        }
+
+        $this->getJson("/api/fincas/{$this->finca->id}")->assertJsonPath('organizador.whatsapp', '351912345678');
+        $this->getJson("/api/organizadores/{$this->dueno->id}")->assertJsonPath('whatsapp', '351912345678');
+
+        $this->patchJson('/api/mi-perfil', ['nombre' => 'Luis'])->assertJsonPath('whatsapp', '351912345678');
+        $this->patchJson('/api/mi-perfil', ['whatsapp' => ''])->assertOk()->assertJsonPath('whatsapp', null);
+    }
+
     public function test_una_finca_puede_admitir_solo_sus_jornadas_publicadas(): void
     {
         $this->finca->update(['admite_peticiones' => false]);
